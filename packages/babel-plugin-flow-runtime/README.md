@@ -36,7 +36,7 @@ User.assert({id: false, name: 'Bob'}); // throws
 
 ## Installation
 
-This plugin has a runtime dependency on [flow-runtime](https://github.com/gajus/flow-runtime/tree/master/packages/flow-runtime), so make sure you install that along with this package:
+This plugin has a runtime dependency on [flow-runtime](https://github.com/gajus/flow-runtime/tree/main/packages/flow-runtime), so make sure you install that along with this package:
 
 ```sh
 npm install --save-dev babel-plugin-flow-runtime @babel/core@7 @babel/preset-flow@7

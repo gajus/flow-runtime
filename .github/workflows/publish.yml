@@ -2,12 +2,12 @@ name: Publish to npm
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths: ['packages/*/package.json']
   workflow_dispatch:
     inputs:
       package:
-        description: Workspace to preview or retry at the version on master
+        description: Workspace to preview or retry at the version on main
         required: true
         type: choice
         default: all
@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'gajus/flow-runtime' && github.ref == 'refs/heads/master'
+    if: github.repository == 'gajus/flow-runtime' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -69,7 +69,7 @@ jobs:
 
   publish:
     needs: [prepare, checks]
-    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.publish)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm

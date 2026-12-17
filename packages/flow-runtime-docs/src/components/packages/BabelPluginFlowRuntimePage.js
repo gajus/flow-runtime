@@ -63,7 +63,7 @@ export default class BabelPluginFlowRuntimePage extends Component {
             <h1>babel-plugin-flow-runtime</h1>
             <p className="lead">A babel plugin which transforms <a href="https://flow.org/" target="_blank">Flow</a> annotations into <code>Type</code> instances available at runtime, and optionally checks values against those types.
             </p>
-            <a href="https://github.com/gajus/flow-runtime/tree/master/packages/babel-plugin-flow-runtime" className="btn btn-primary">
+            <a href="https://github.com/gajus/flow-runtime/tree/main/packages/babel-plugin-flow-runtime" className="btn btn-primary">
               <i className="fab fa-github" />
               {' '}
               babel-plugin-flow-runtime on github
