@@ -13,7 +13,7 @@
     "build": "npm run build -w flow-config-parser -w flow-runtime -w babel-plugin-flow-runtime -w flow-runtime-cli -w flow-runtime-mobx -w flow-runtime-validators -w babel-plugin-flow-prepack",
     "build:docs": "npm run build -w flow-runtime-docs",
     "test": "npm test --workspaces --if-present && node --test test/*.test.cjs",
-    "lint": "eslint packages test",
+    "lint": "eslint packages scripts test",
     "ci": "npm run build && npm run lint && npm run typecheck && npm test && npm run build:docs",
     "typecheck": "node test/check-flow.cjs"
   },

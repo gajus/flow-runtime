@@ -53,3 +53,13 @@ npm start -w flow-runtime-docs
 Rebuild changed packages before running the integration tests with `node --test test/*.test.cjs`. Those tests import built package entry points. The local docs server runs on port 3000.
 
 When contributing, link the issue, check for existing PRs and include a regression test. For compiler changes, show the generated JavaScript and test the resulting behavior.
+
+## Publishing to npm
+
+The [publish workflow](https://github.com/gajus/flow-runtime/actions/workflows/publish.yml) runs when a push to `master` changes a workspace manifest. It compares versions against the commit before the push. Only increases to stable `major.minor.patch` versions in the [seven trusted packages](scripts/prepare-release.cjs) publish to `latest`. The private docs app and the unpublished webpack loader are excluded.
+
+1. Update the versions of the affected workspaces. For example, `npm version patch -w flow-runtime --no-git-tag-version` prepares a runtime patch. Update internal dependency ranges when needed and commit the resulting `package-lock.json` with the manifests.
+2. Review the diff and run `npm run ci`. Merging the bump into `master` triggers a real release. The workflow previews the tarballs and installs them together outside the monorepo. CI runs against the same commit on Node 22, 24 and 26.
+3. After checks pass, a separate job publishes the tested tarballs in dependency order. It uses GitHub OIDC in the `npm` environment, which is restricted to `master`. Only this job has permission to request an identity token.
+
+For a preview, use **Run workflow** on `master` with publishing unchecked. If publication stops partway, rerun **all jobs** on the original commit. The preparation step skips versions with identical npm integrity hashes and stops on conflicting content. Manual dispatch also supports a single workspace. Published versions are immutable, so corrections require a new version.

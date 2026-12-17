@@ -1,13 +1,18 @@
 name: Publish to npm
 
 on:
+  push:
+    branches: [master]
+    paths: ['packages/*/package.json']
   workflow_dispatch:
     inputs:
       package:
-        description: Package to build at the version on master
+        description: Workspace to preview or retry at the version on master
         required: true
         type: choice
+        default: all
         options:
+          - all
           - flow-runtime
           - flow-config-parser
           - babel-plugin-flow-runtime
@@ -16,7 +21,7 @@ on:
           - flow-runtime-validators
           - babel-plugin-flow-prepack
       publish:
-        description: Publish to npm after the dry run succeeds
+        description: Publish to latest after all checks pass
         type: boolean
         default: false
 
@@ -24,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-${{ inputs.package }}
+  group: npm-release
   cancel-in-progress: false
 
 jobs:
@@ -32,36 +37,41 @@ jobs:
     if: github.repository == 'gajus/flow-runtime' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      ready: ${{ steps.pack.outputs.ready }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
-      - run: npm ci
-      - run: npm run ci
-      - name: Pack and preview the selected workspace
+      - name: Select versions, preview tarballs and test a clean installation
+        id: pack
         env:
-          PACKAGE: ${{ inputs.package }}
-        run: |
-          mkdir release
-          npm pack --ignore-scripts --workspace="$PACKAGE" --pack-destination=release
-          npm publish --dry-run --ignore-scripts --access public ./release/*.tgz
+          BEFORE: ${{ github.event.before }}
+          REQUESTED: ${{ inputs.package }}
+        run: node scripts/prepare-release.cjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: inputs.publish
+        if: steps.pack.outputs.ready == 'true' && (github.event_name == 'push' || inputs.publish)
         with:
-          name: npm-package
+          name: npm-packages
           path: release/*.tgz
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 2
+
+  checks:
+    needs: prepare
+    if: needs.prepare.outputs.ready == 'true'
+    uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: prepare
-    if: inputs.publish && github.ref == 'refs/heads/master'
+    needs: [prepare, checks]
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     environment: npm
     permissions:
       contents: read
@@ -73,6 +83,12 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: npm-package
+          name: npm-packages
           path: release
-      - run: npm publish --ignore-scripts --access public ./release/*.tgz
+      - name: Publish verified tarballs in dependency order
+        shell: bash
+        run: |
+          shopt -s failglob
+          for tarball in ./release/*.tgz; do
+            npm publish --ignore-scripts --access public --tag latest "$tarball"
+          done

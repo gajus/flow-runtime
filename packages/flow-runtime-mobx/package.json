@@ -18,6 +18,7 @@
   "files": [
     "lib",
     "!lib/__tests__",
+    "!lib/**/*.test.js",
     "flow-runtime-mobx.js"
   ],
   "scripts": {
