@@ -484,13 +484,7 @@ export default function transformVisitors (context: ConversionContext): Object {
               )
             ]));
             if (path.node.async && !path.node.generator && getPromisedType(context, returnType)) {
-              const statements = body.node.body;
-              if (statements && (statements.length === 0
-                || statements[statements.length - 1].type !== 'ReturnStatement')
-              ) {
-                // Reuse the return visitor to check an async fallthrough value.
-                statements.push(t.ReturnStatement());
-              }
+              checkFallthrough(body);
             }
           }
         }
@@ -514,22 +508,10 @@ export default function transformVisitors (context: ConversionContext): Object {
                 context.call('return', convert(context, returnType))
               )
             ]));
-
-            // explicit check as last statement for implicit function returns
-            // like in function test() : string { /*NOOP*/ }
-            if (!path.node.generator) {
-              const statements = body.node.body;
-              if (statements
-                // do not add if last statement is return one
-                && (statements.length === 0
-                  || statements[statements.length - 1].type !== 'ReturnStatement')
-              ) {
-                // we do not add arguments here
-                // only "return;"
-                // assertion will be added later by code below
-                statements.push(t.ReturnStatement());
-              }
-            }
+          }
+          // Preserve generator completion semantics, including the old empty-body check.
+          if (!path.node.generator || body.node.body.length === 0) {
+            checkFallthrough(body);
           }
         }
       }
@@ -550,7 +532,13 @@ export default function transformVisitors (context: ConversionContext): Object {
       const argument = path.get('argument');
 
       const returnTypeUid = path.scope.getData('returnTypeUid');
-      if (returnTypeUid.__isPromise) {
+      if (returnTypeUid.__isPromise && !argument.node) {
+        // No promise was returned. Validate the missing promise itself, not its
+        // resolution type (which might legitimately accept undefined).
+        const promised = convert(context, fn.get('returnType'));
+        context.replacePath(argument, context.assert(context.call('return', promised)));
+      }
+      else if (returnTypeUid.__isPromise) {
         const arg = path.scope.generateUidIdentifier('arg');
         context.replacePath(argument, t.callExpression(
           t.memberExpression(argument.node, t.identifier('then')),
@@ -860,6 +848,15 @@ export default function transformVisitors (context: ConversionContext): Object {
       path.unshiftContainer('decorators', decorator);
     }
   };
+}
+
+// Let the regular return visitor handle implicit undefined with the same
+// assertion and warning options as a bare return.
+function checkFallthrough (body: NodePath) {
+  const statements = body.node.body;
+  if (statements && !t.isReturnStatement(statements[statements.length - 1])) {
+    statements.push(t.returnStatement());
+  }
 }
 
 function isReactComponentClass (path: NodePath): boolean {
