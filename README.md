@@ -34,7 +34,7 @@ The repository has resumed development for existing Flow applications. The Babel
 
 ## Development
 
-Use Node.js 22.14 or newer and npm from the repository root. CI covers Node 22, 24 and 26.
+Use Node.js 22.15 or newer and npm from the repository root. CI covers Node 22, 24 and 26.
 
 ```sh
 npm ci
