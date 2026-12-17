@@ -56,10 +56,12 @@ When contributing, link the issue, check for existing PRs and include a regressi
 
 ## Publishing to npm
 
-The [publish workflow](https://github.com/gajus/flow-runtime/actions/workflows/publish.yml) runs when a push to `main` changes a workspace manifest. It compares versions against the commit before the push. Only increases to stable `major.minor.patch` versions in the [seven trusted packages](scripts/prepare-release.cjs) publish to `latest`. The private docs app and the unpublished webpack loader are excluded.
+[Changesets](.changeset/README.md) manages versions and changelogs for the [seven public packages](scripts/prepare-release.cjs). The docs app and webpack loader are private workspaces.
 
-1. Update the versions of the affected workspaces. For example, `npm version patch -w flow-runtime --no-git-tag-version` prepares a runtime patch. Update internal dependency ranges when needed and commit the resulting `package-lock.json` with the manifests.
-2. Review the diff and run `npm run ci`. Merging the bump into `main` triggers a real release. The workflow previews the tarballs and installs them together outside the monorepo. CI runs against the same commit on Node 22, 24 and 26.
-3. After checks pass, a separate job publishes the tested tarballs in dependency order. It uses GitHub OIDC in the `npm` environment, which is restricted to `main`. Only this job has permission to request an identity token.
+1. For a user-facing change, run `npm run changeset` from the root. Select the affected packages, choose the bump for each and describe the change. Commit the generated file under `.changeset/` with your PR. Leave version edits to Changesets.
+2. After merge to `main`, the [Changesets workflow](.github/workflows/changesets.yml) opens or updates a single **Release packages to npm on merge** PR from `changeset-release/main`. Review the versions, changelogs, internal dependency ranges and lockfile. Check peer ranges carefully on breaking changes. Approve CI runs on the bot PR if GitHub requests it.
+3. **Merging that PR starts the release.** The [publish workflow](.github/workflows/publish.yml) checks the merge, packs the bumped workspaces and installs the tarballs together outside the monorepo. After CI passes on Node 22, 24 and 26, an isolated job publishes the tested tarballs to `latest` in dependency order. Only that job can request an OIDC token for the `npm` environment, which allows only `main`.
 
-For a preview, use **Run workflow** on `main` with publishing unchecked. If publication stops partway, wait for the accepted versions to appear on npm, then rerun **all jobs** on the original commit. The preparation step skips versions with identical npm integrity hashes and stops on conflicting content. Manual dispatch also supports a single workspace. Published versions are immutable, so corrections require a new version.
+To preview pending changesets, select **Run workflow** in [Publish to npm](https://github.com/gajus/flow-runtime/actions/workflows/publish.yml) on `main`, leave publishing unchecked and select **all** to test interdependent packages together.
+
+For a partial release, wait until accepted versions appear on npm, then rerun **all jobs** on the original release run. If the merge is still the tip of `main`, manual dispatch with publishing checked also supports retrying one workspace. Both paths skip identical versions and stop on conflicting hashes. Corrections to a published version need a new changeset.

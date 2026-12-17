@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: Workspace to preview or retry at the version on main
+        description: Workspace to preview or retry
         required: true
         type: choice
         default: all
@@ -21,7 +21,7 @@ on:
           - flow-runtime-validators
           - babel-plugin-flow-prepack
       publish:
-        description: Publish to latest after all checks pass
+        description: Retry the merged version PR on main after checks pass
         type: boolean
         default: false
 
@@ -37,6 +37,9 @@ jobs:
     if: github.repository == 'gajus/flow-runtime' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       ready: ${{ steps.pack.outputs.ready }}
     steps:
@@ -48,12 +51,34 @@ jobs:
         with:
           node-version: 26
           cache: npm
+      - name: Preview pending changesets without committing
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        run: |
+          npm ci --ignore-scripts
+          npm run version-packages
       - name: Select versions, preview tarballs and test a clean installation
         id: pack
         env:
-          BEFORE: ${{ github.event.before }}
           REQUESTED: ${{ inputs.package }}
-        run: node scripts/prepare-release.cjs
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        run: |
+          # Compare a local preview to HEAD, or a merge to its first parent.
+          if [[ "$PREVIEW" == true ]]; then
+            export BEFORE="$GITHUB_SHA"
+          else
+            export BEFORE="$(git rev-parse HEAD^1)"
+          fi
+          node scripts/prepare-release.cjs
+      - name: Verify the release came from the Changesets PR
+        if: steps.pack.outputs.ready == 'true' && (github.event_name == 'push' || inputs.publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '.[] | select(.merged_at and .base.ref == "main" and
+              .head.repo.full_name == .base.repo.full_name and
+              .head.ref == "changeset-release/main") | .merge_commit_sha' \
+            | grep -Fx "$GITHUB_SHA"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.pack.outputs.ready == 'true' && (github.event_name == 'push' || inputs.publish)
         with:

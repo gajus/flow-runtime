@@ -46,7 +46,7 @@ The [npm lockfile](package-lock.json) replaces the Yarn and Lerna setup. The ver
 
 ## Follow-up work
 
-1. Keep internal dependency ranges aligned when bumping versions. The [release workflow](README.md#publishing-to-npm) installs the tarballs outside the monorepo to catch missing dependencies. After release, verify the parser, runtime and plugin together from npm.
+1. Review the internal dependency ranges in each Changesets version PR. The [release workflow](README.md#publishing-to-npm) installs the tarballs outside the monorepo to catch missing dependencies. After release, verify the parser, runtime and plugin together from npm.
 2. Establish a supported Flow syntax baseline and a static checking strategy for the legacy source. Expand execution tests when adding syntax support.
 3. Update the docs UI dependencies together. The site still uses React 16, MobX 3 and an early Bootstrap 4 version. Check the playground and bundle size after each change.
 4. Review incoming PRs weekly. Link overlapping work early, request a regression case for each fix and keep the CI matrix passing.

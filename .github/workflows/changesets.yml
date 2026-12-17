@@ -1,0 +1,52 @@
+name: Changesets
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changesets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.repository == 'gajus/flow-runtime' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Keep npm credentials and publishing exclusively in publish.yml.
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        id: version
+        with:
+          version-script: npm run version-packages
+          pr-title: Release packages to npm on merge
+          commit-message: Version packages and update changelogs
+      # In version-only mode the action's default intro suggests publishing by hand.
+      - name: Explain the automatic release in the PR
+        if: steps.version.outputs.pr-number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.version.outputs.pr-number }}
+        shell: bash
+        run: |
+          pr="repos/$GITHUB_REPOSITORY/pulls/$NUMBER"
+          gh api "$pr" | jq '{
+            body: (.body | sub("^This PR was opened by [^\\n]*";
+              "Merging this PR starts [npm publishing](https://github.com/gajus/flow-runtime/actions/workflows/publish.yml) after CI passes. Changesets updates this PR as new changes land on `main`."))
+          }' | gh api --method PATCH "$pr" --input - --silent

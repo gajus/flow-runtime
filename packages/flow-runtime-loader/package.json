@@ -1,5 +1,6 @@
 {
   "name": "flow-runtime-loader",
+  "private": true,
   "version": "0.20.0",
   "description": "Import Flow declaration modules as runtime validators with webpack.",
   "main": "index.js",

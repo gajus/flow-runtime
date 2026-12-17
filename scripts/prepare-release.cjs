@@ -31,18 +31,18 @@ function compare(a, b) {
 }
 
 function selectPackages(manifests, previous, requested) {
-  if (previous && requested) throw new Error('Cannot combine a push and a manual selection');
-  if (!previous && requested !== 'all' && !packages.includes(requested)) {
+  if (!previous) throw new Error('Missing version comparison base');
+  if (requested && requested !== 'all' && !packages.includes(requested)) {
     throw new Error('Choose a trusted workspace or all');
   }
   return packages.filter(name => {
     const pkg = manifests[name];
-    if (!previous && requested !== 'all' && requested !== name) return false;
-    if (previous && previous[name] === pkg.version) return false;
+    if (requested && requested !== 'all' && requested !== name) return false;
+    if (previous[name] === pkg.version) return false;
     if (pkg.private || pkg.name !== name || pkg.repository.url !== 'https://github.com/gajus/flow-runtime.git') {
       throw new Error(`Unexpected package identity for ${name}`);
     }
-    if (compare(pkg.version, previous ? previous[name] : '0.0.0') <= 0) {
+    if (compare(pkg.version, previous[name]) <= 0) {
       throw new Error(`Version must increase for ${name}`);
     }
     return true;
@@ -106,15 +106,13 @@ function alreadyPublished(metadata, version, integrity) {
 
 async function main() {
   const {BEFORE, REQUESTED, GITHUB_OUTPUT} = process.env;
-  if (BEFORE && !/^[a-f0-9]{40}$/.test(BEFORE)) throw new Error('Invalid push base');
+  if (!/^[a-f0-9]{40}$/.test(BEFORE)) throw new Error('Invalid version comparison base');
   const manifests = {};
-  const previous = BEFORE ? {} : null;
+  const previous = {};
   for (const name of packages) {
     const file = `packages/${name}/package.json`;
     manifests[name] = JSON.parse(readFileSync(file, 'utf8'));
-    if (previous) {
-      previous[name] = JSON.parse(execFileSync('git', ['show', `${BEFORE}:${file}`], {encoding: 'utf8'})).version;
-    }
+    previous[name] = JSON.parse(execFileSync('git', ['show', `${BEFORE}:${file}`], {encoding: 'utf8'})).version;
   }
 
   const names = selectPackages(manifests, previous, REQUESTED);
