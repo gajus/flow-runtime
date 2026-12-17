@@ -66,7 +66,6 @@ function pack(name, version) {
   const order = String(packages.indexOf(name) + 1).padStart(2, '0');
   const tarball = path.resolve('release', `${order}-${filename}`);
   renameSync(path.join('release', filename), tarball);
-  npm(['publish', '--dry-run', '--ignore-scripts', '--access', 'public', '--tag', 'latest', tarball]);
   return tarball;
 }
 
@@ -138,6 +137,8 @@ async function main() {
       console.log(`Skipping identical release of ${name}`);
       rmSync(tarballs[i]);
     } else {
+      // npm rejects a duplicate version even in a dry run.
+      npm(['publish', '--dry-run', '--ignore-scripts', '--access', 'public', '--tag', 'latest', tarballs[i]]);
       pending++;
       console.log(`Ready: ${name}@${manifests[name].version} ${integrity}`);
     }
