@@ -104,6 +104,15 @@ function alreadyPublished(metadata, version, integrity) {
   return false;
 }
 
+// Retrying one package must not turn a coordinated release into a partial one.
+function planRelease(candidates, selected) {
+  const missing = candidates.filter(pkg => !pkg.published);
+  const pending = missing.filter(pkg => selected.includes(pkg.name));
+  const complete = pending.length === missing.length;
+  const release = complete ? candidates.map(({name, version, integrity}) => ({name, version, integrity})) : [];
+  return {pending, release};
+}
+
 async function main() {
   const {BEFORE, REQUESTED, GITHUB_OUTPUT} = process.env;
   if (!/^[a-f0-9]{40}$/.test(BEFORE)) throw new Error('Invalid version comparison base');
@@ -115,34 +124,44 @@ async function main() {
     previous[name] = JSON.parse(execFileSync('git', ['show', `${BEFORE}:${file}`], {encoding: 'utf8'})).version;
   }
 
-  const names = selectPackages(manifests, previous, REQUESTED);
-  if (!names.length) {
+  const selected = selectPackages(manifests, previous, REQUESTED);
+  if (!selected.length) {
     console.log('No package version changes.');
     return;
   }
+  const names = selectPackages(manifests, previous);
   console.log('Release candidates:', names.map(name => name + '@' + manifests[name].version));
   npm(['ci']);
   npm(['run', 'build']);
   mkdirSync('release');
   const tarballs = names.map(name => pack(name, manifests[name].version));
   checkConsumer(names, tarballs);
-  let pending = 0;
+  const candidates = [];
   for (const [i, name] of names.entries()) {
     const response = await fetch(`https://registry.npmjs.org/${name}`, {signal: AbortSignal.timeout(30000)});
     if (!response.ok) throw new Error(`Registry lookup for ${name} returned ${response.status}`);
     const integrity = 'sha512-' + createHash('sha512').update(readFileSync(tarballs[i])).digest('base64');
-    if (alreadyPublished(await response.json(), manifests[name].version, integrity)) {
-      console.log(`Skipping identical release of ${name}`);
-      rmSync(tarballs[i]);
-    } else {
-      // npm rejects a duplicate version even in a dry run.
-      npm(['publish', '--dry-run', '--ignore-scripts', '--access', 'public', '--tag', 'latest', tarballs[i]]);
-      pending++;
-      console.log(`Ready: ${name}@${manifests[name].version} ${integrity}`);
-    }
+    const {version} = manifests[name];
+    const published = alreadyPublished(await response.json(), version, integrity);
+    candidates.push({name, version, integrity, published, tarball: tarballs[i]});
   }
-  if (GITHUB_OUTPUT && pending) writeFileSync(GITHUB_OUTPUT, 'ready=true\n', {flag: 'a'});
+
+  const {pending, release} = planRelease(candidates, selected);
+  for (const pkg of candidates) {
+    if (!pending.includes(pkg)) {
+      console.log(pkg.published ? `Skipping identical release of ${pkg.name}` : `Deferring ${pkg.name}`);
+      rmSync(pkg.tarball);
+      continue;
+    }
+    npm(['publish', '--dry-run', '--ignore-scripts', '--access', 'public', '--tag', 'latest', pkg.tarball]);
+    console.log(`Ready: ${pkg.name}@${pkg.version} ${pkg.integrity}`);
+  }
+  if (GITHUB_OUTPUT && (pending.length || release.length)) {
+    const outputs = ['ready=true', `pending=${pending.length > 0}`];
+    if (release.length) outputs.push(`release=${JSON.stringify(release)}`);
+    writeFileSync(GITHUB_OUTPUT, outputs.join('\n') + '\n', {flag: 'a'});
+  }
 }
 
 if (require.main === module) main();
-module.exports = {packages, selectPackages, alreadyPublished};
+module.exports = {packages, selectPackages, alreadyPublished, planRelease};

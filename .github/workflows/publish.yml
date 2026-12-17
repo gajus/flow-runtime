@@ -42,6 +42,8 @@ jobs:
       pull-requests: read
     outputs:
       ready: ${{ steps.pack.outputs.ready }}
+      pending: ${{ steps.pack.outputs.pending }}
+      release: ${{ steps.pack.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -80,7 +82,7 @@ jobs:
               .head.ref == "changeset-release/main") | .merge_commit_sha' \
             | grep -Fx "$GITHUB_SHA"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.pack.outputs.ready == 'true' && (github.event_name == 'push' || inputs.publish)
+        if: steps.pack.outputs.pending == 'true' && (github.event_name == 'push' || inputs.publish)
         with:
           name: npm-packages
           path: release/*.tgz
@@ -107,13 +109,33 @@ jobs:
           node-version: 26
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.prepare.outputs.pending == 'true'
         with:
           name: npm-packages
           path: release
       - name: Publish verified tarballs in dependency order
+        if: needs.prepare.outputs.pending == 'true'
         shell: bash
         run: |
           shopt -s failglob
           for tarball in ./release/*.tgz; do
             npm publish --ignore-scripts --access public --tag latest "$tarball"
           done
+
+  github-release:
+    needs: [prepare, publish]
+    if: github.ref == 'refs/heads/main' && needs.prepare.outputs.release != '' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check npm integrity and create GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PACKAGES: ${{ needs.prepare.outputs.release }}
+        run: node scripts/github-release.cjs

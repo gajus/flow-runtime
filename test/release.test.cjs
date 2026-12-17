@@ -2,7 +2,8 @@
 
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {packages, selectPackages, alreadyPublished} = require('../scripts/prepare-release.cjs');
+const {packages, selectPackages, alreadyPublished, planRelease} = require('../scripts/prepare-release.cjs');
+const {changelogEntry, githubReleases, createRelease} = require('../scripts/github-release.cjs');
 
 const manifests = Object.fromEntries(packages.map(name => [name, {
   name, version: '0.20.1', repository: {url: 'https://github.com/gajus/flow-runtime.git'}
@@ -82,4 +83,56 @@ test('Changesets versions a public package without narrowing compatible peers or
   for (const name of ['flow-runtime-docs', 'flow-runtime-loader']) {
     assert.equal(read(`packages/${name}/package.json`).version, require(`../packages/${name}/package.json`).version);
   }
+});
+
+test('a retry creates GitHub notes for the whole merge only when all packages are accounted for', () => {
+  const items = packages.map(name => ({name, version: '1.0.0', integrity: 'hash', published: false}));
+  assert.equal(planRelease(items, [packages[0]]).release.length, 0);
+  const full = planRelease(items, packages);
+  assert.equal(full.pending.length, packages.length);
+  for (const pkg of items.slice(1)) pkg.published = true;
+  const last = planRelease(items, [packages[0]]);
+  assert.deepEqual(last.pending, [items[0]]);
+  assert.deepEqual(last.release, full.release);
+  items[0].published = true;
+  assert.deepEqual(planRelease(items, packages), {pending: [], release: full.release});
+});
+
+test('one shared tag for coordinated releases, separate tags for partial or mixed versions', () => {
+  const entries = packages.map(name => ({name, version: '0.20.3', notes: '### Patch Changes\n\n- A fix.'}));
+  entries[1].notes += '\n- Updated dependencies [abc1234]\n  - some-package@1.0.0';
+  const releases = githubReleases(entries, 'sha');
+  assert.deepEqual(releases.map(r => r.tag), ['v0.20.3']);
+  assert.equal(releases[0].body.match(/A fix/g).length, 1);
+  for (const name of packages) assert.ok(releases[0].body.includes('npmjs.com/package/' + name + '/v/0.20.3'));
+  assert.equal(githubReleases(entries.slice(1, 2), 'sha')[0].tag, 'flow-runtime@0.20.3');
+  entries[1].version = '0.21.0';
+  assert.deepEqual(githubReleases(entries, 'sha').map(r => r.tag), entries.map(p => p.name + '@' + p.version));
+});
+
+test('release notes only include the exact version from Changesets', () => {
+  const log = '# Package\n\n## 0.20.30\n\nLater\n\n## 0.20.3\n\n### Patch Changes\n\n- Fix\n\n## 0.20.2\n\nPrevious';
+  assert.equal(changelogEntry(log, '0.20.3'), '### Patch Changes\n\n- Fix');
+  assert.throws(() => changelogEntry(log, '0.20.1'), /Missing changelog/);
+});
+
+test('GitHub creation pins the release commit, skips duplicate releases and rejects mismatched tags', () => {
+  const release = {tag: 'v0.20.3', body: 'Notes'};
+  const created = [];
+  let tagCommit;
+  let exists = false;
+  function run(command, args, options) {
+    if (command === 'git' && args[0] === 'tag') return tagCommit ? release.tag : '';
+    if (command === 'git' && args[0] === 'rev-parse') return tagCommit;
+    if (args[1] === 'list') return JSON.stringify(exists ? [{tagName: release.tag}] : []);
+    created.push({command, args, input: options.input});
+  }
+  createRelease(release, 'sha', run);
+  assert.deepEqual(created, [{command: 'gh', args: ['release', 'create', 'v0.20.3', '--target', 'sha', '--title', 'v0.20.3', '--notes-file', '-'], input: 'Notes'}]);
+  tagCommit = 'sha';
+  createRelease(release, 'sha', run);
+  exists = true;
+  createRelease(release, 'sha', run);
+  assert.throws(() => createRelease(release, 'different', run), /already points/);
+  assert.equal(created.length, 2);
 });
