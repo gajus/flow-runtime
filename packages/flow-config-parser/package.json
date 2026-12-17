@@ -6,7 +6,7 @@
     "url": "https://github.com/gajus/flow-runtime.git",
     "directory": "packages/flow-config-parser"
   },
-  "version": "0.20.2",
+  "version": "0.20.3",
   "description": "A parser for flow's configuration files.",
   "main": "flow-config-parser.js",
   "author": "",

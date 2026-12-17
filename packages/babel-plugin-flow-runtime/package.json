@@ -6,7 +6,7 @@
     "url": "https://github.com/gajus/flow-runtime.git",
     "directory": "packages/babel-plugin-flow-runtime"
   },
-  "version": "0.20.2",
+  "version": "0.20.3",
   "description": "Transforms flow type annotations into flow-runtime types, optionally adds runtime type validation to annotated code.",
   "main": "babel-plugin-flow-runtime.js",
   "author": "",
@@ -30,7 +30,7 @@
     "@babel/parser": "^7.28.0",
     "@babel/traverse": "^7.28.0",
     "@babel/types": "^7.28.0",
-    "flow-config-parser": "^0.20.2"
+    "flow-config-parser": "^0.20.3"
   },
   "devDependencies": {
     "dedent": "^1.7.0",
