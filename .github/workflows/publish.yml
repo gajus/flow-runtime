@@ -1,0 +1,78 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to build at the version on master
+        required: true
+        type: choice
+        options:
+          - flow-runtime
+          - flow-config-parser
+          - babel-plugin-flow-runtime
+          - flow-runtime-cli
+          - flow-runtime-mobx
+          - flow-runtime-validators
+          - babel-plugin-flow-prepack
+      publish:
+        description: Publish to npm after the dry run succeeds
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-${{ inputs.package }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'gajus/flow-runtime' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run ci
+      - name: Pack and preview the selected workspace
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          mkdir release
+          npm pack --ignore-scripts --workspace="$PACKAGE" --pack-destination=release
+          npm publish --dry-run --ignore-scripts --access public ./release/*.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.publish
+        with:
+          name: npm-package
+          path: release/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: prepare
+    if: inputs.publish && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: release
+      - run: npm publish --ignore-scripts --access public ./release/*.tgz
