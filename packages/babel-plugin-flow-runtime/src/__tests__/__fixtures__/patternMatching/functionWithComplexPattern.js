@@ -19,9 +19,9 @@ export const input = `
 export const expected = `
 "use strict";
  var _flowRuntime = _interopRequireDefault(require("flow-runtime"));
- function _interopRequireDefault(obj) {
-return obj && obj.__esModule ? obj : {
-default: obj
+ function _interopRequireDefault(e) {
+return e && e.__esModule ? e : {
+default: e
 };
 
 } @_flowRuntime.default.annotate(_flowRuntime.default.class("Model", _flowRuntime.default.staticMethod("init", _flowRuntime.default.param("_arg", _flowRuntime.default.object(_flowRuntime.default.property("a", _flowRuntime.default.tuple(_flowRuntime.default.number(), _flowRuntime.default.object(_flowRuntime.default.property("d", _flowRuntime.default.string()), _flowRuntime.default.property("e", _flowRuntime.default.number())))), _flowRuntime.default.property("f", _flowRuntime.default.object(_flowRuntime.default.property("g", _flowRuntime.default.tuple(_flowRuntime.default.string())), _flowRuntime.default.property("i", _flowRuntime.default.number())))))))) class Model {

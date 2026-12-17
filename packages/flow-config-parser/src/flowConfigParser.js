@@ -4,6 +4,7 @@ type FlowConfigSectionName
   = 'ignore'
   | 'include'
   | 'lib'
+  | 'libs'
   | 'options'
   | 'version'
   ;
@@ -36,6 +37,7 @@ function checkFlowConfigSectionName(section: string): ?FlowConfigSectionName {
     case 'ignore':
     case 'include':
     case 'lib':
+    case 'libs':
     case 'options':
     case 'version':
       return section;

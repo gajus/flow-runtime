@@ -5,7 +5,7 @@ import {observer} from 'mobx-react';
 import InstallInstruction from '../InstallInstruction';
 import Example from '../Example';
 
-// eslint-disable-next-line
+
 
 const setupExample = `
 import t from 'flow-runtime';

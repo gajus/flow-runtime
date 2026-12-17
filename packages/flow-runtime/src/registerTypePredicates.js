@@ -20,7 +20,7 @@ export default function registerTypePredicates (context: TypeContext) {
       // intrinsic methods. Do not let them fall through to the structural
       // polyfill check merely because those methods are inherited.
       try {
-        if (Map.prototype.isPrototypeOf(input)) {
+        if (Object.prototype.isPrototypeOf.call(Map.prototype, input)) {
           return false;
         }
       }

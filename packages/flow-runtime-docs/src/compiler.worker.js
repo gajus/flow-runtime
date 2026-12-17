@@ -1,11 +1,10 @@
 /* @flow */
 
-import 'regenerator-runtime/runtime';
 import './typedefs';
 
-import {parse} from 'babylon';
+import {parse} from '@babel/parser';
 import {transform} from 'babel-plugin-flow-runtime';
-import * as Babel from 'babel-standalone';
+import * as Babel from '@babel/standalone';
 
 declare var self: DedicatedWorkerGlobalScope;
 
@@ -23,9 +22,10 @@ function getAST (input: string): AST {
       'flow',
       'doExpressions',
       'objectRestSpread',
-      'decorators',
+      'decorators-legacy',
       'classProperties',
-      'exportExtensions',
+      'exportDefaultFrom',
+      'exportNamespaceFrom',
       'asyncGenerators',
       'functionBind',
       'functionSent'
@@ -42,8 +42,13 @@ function transformFlowRuntime (ast: AST, input: string, options: Object): string
 
 function compileBabel (ast: AST, input: string): string {
   const {code} = Babel.transformFromAst(ast, input, {
-    presets: [['es2015', {generators: false}], 'stage-0', 'react'],
-    plugins: ['transform-decorators-legacy']
+    presets: ['react'],
+    plugins: [
+      'transform-flow-strip-types',
+      ['proposal-decorators', {legacy: true}],
+      ['transform-class-properties', {loose: true}],
+      'transform-modules-commonjs'
+    ]
   });
   return code;
 }

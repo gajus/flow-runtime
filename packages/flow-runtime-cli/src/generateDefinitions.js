@@ -1,5 +1,5 @@
 /* @flow */
-import generate from 'babel-generator';
+import generate from '@babel/generator';
 import {format} from 'prettier';
 import path from 'path';
 
@@ -22,7 +22,7 @@ export default async function generateDefinitions (searchPaths: string[]) {
   );
 
   const {code} = generate(prog);
-  return format(code);
+  return format(code, {parser: 'babel', trailingComma: 'none'});
 };
 
 

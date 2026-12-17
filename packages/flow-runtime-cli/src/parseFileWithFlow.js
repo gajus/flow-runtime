@@ -15,17 +15,9 @@ import {fs} from './util';
 
 export default async function parseFileWithFlow (filename: string): Promise<FileNode> {
   const input = await fs.readFileAsync(filename, 'utf8');
-  const parsed = parse(input, {
-    esproposal_decorators: true,
-    esproposal_class_instance_fields: true,
-    esproposal_class_static_fields: true,
-    esproposal_export_star_as: true
-  });
-  return flowToBabylon({
-    type: 'File',
-    program: parsed,
-    filename: path.resolve(filename)
-  });
+  const parsed = parse(input, {babel: true});
+  parsed.filename = path.resolve(filename);
+  return flowToBabylon(parsed);
 }
 
 

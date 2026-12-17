@@ -119,7 +119,7 @@ export class TypeInferer {
     }
     else {
       const body = [];
-      for (const key in input) { // eslint-disable-line
+      for (const key in input) {
         const value = input[key];
         body.push(context.property(key, this.inferInternal(value, inferred)));
       }
@@ -134,7 +134,7 @@ export class TypeInferer {
   inferDict <T: Object> (input: T, inferred: Inferred): ObjectType<T> {
     const numericIndexers = [];
     const stringIndexers = [];
-    loop: for (const key in input) { // eslint-disable-line
+    loop: for (const key in input) {
       const value = input[key];
       const types = isNaN(+key) ? stringIndexers : numericIndexers;
       for (let i = 0; i < types.length; i++) {

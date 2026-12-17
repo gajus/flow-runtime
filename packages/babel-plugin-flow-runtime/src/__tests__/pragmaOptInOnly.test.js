@@ -21,7 +21,7 @@ describe('optInOnly', () => {
     /* @flow-runtime enable */
     const Demo = t.type("Demo", t.number(123));
     "nope";
-    const demo = (_arg) => {
+    const demo = _arg => {
     let [foo] = _arg;
     return foo;
     };
@@ -42,6 +42,6 @@ describe('optInOnly', () => {
     const Demo = 123;
     `;
 
-    testTransform(input, {optInOnly: true}, expected); 
+    testTransform(input, {optInOnly: true}, expected);
   });
 });

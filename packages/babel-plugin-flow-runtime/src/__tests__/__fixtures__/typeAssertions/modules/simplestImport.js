@@ -7,5 +7,5 @@ export const input = `
 export const expected = `
   import { Demo as _Demo } from './simplestExport';
   import t from "flow-runtime";
-  const Demo = t.tdz(() => _Demo);
+  const Demo = /*@__PURE__*/t.tdz(() => _Demo);
 `;

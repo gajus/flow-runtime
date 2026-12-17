@@ -63,7 +63,7 @@ function resolveType <T> (receiver: any, typeSource: TypeSource<T>): Type<T> {
 function propertyToAccessor <O: {}, T> (typeSource: TypeSource<T>, input: O, propertyName: string, descriptor: ValueDescriptor<T>, shouldAssert: boolean): AccessorDescriptor<T> {
   const safeName = makePropertyName(propertyName);
   const className = getClassName(input);
-  const {initializer, writable, ...config} = descriptor; // eslint-disable-line no-unused-vars
+  const {initializer, writable, ...config} = descriptor;
 
   const propertyPath = [className, propertyName];
 

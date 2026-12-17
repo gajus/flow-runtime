@@ -4,25 +4,32 @@
   "description": "Import Flow declaration modules as runtime validators with webpack.",
   "main": "index.js",
   "license": "MIT",
-  "repository": "https://github.com/gajus/flow-runtime.git",
-  "files": ["index.js", "README.md"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gajus/flow-runtime.git",
+    "directory": "packages/flow-runtime-loader"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "flow-runtime": "^0.17.0 || ^0.20.0",
+    "webpack": "^5.0.0"
+  },
+  "homepage": "https://gajus.github.io/flow-runtime/",
   "scripts": {
     "test": "mocha --timeout 30000 test/index.test.js"
   },
   "dependencies": {
-    "@babel/core": "^7.12.0",
-    "@babel/plugin-transform-flow-strip-types": "^7.12.0",
+    "@babel/core": "^7.28.0",
+    "@babel/plugin-transform-flow-strip-types": "^7.28.0",
     "babel-plugin-flow-runtime": "^0.20.0",
-    "loader-utils": "^2.0.0"
-  },
-  "peerDependencies": {
-    "flow-runtime": "^0.17.0 || ^0.20.0",
-    "webpack": "^4.0.0 || ^5.0.0"
+    "loader-utils": "^2.0.4"
   },
   "devDependencies": {
     "draft-js": "0.11.7",
-    "mocha": "8.4.0",
-    "rimraf": "3.0.2",
-    "webpack": "5.111.1"
+    "flow-runtime": "^0.20.0",
+    "webpack": "^5.111.1"
   }
 }

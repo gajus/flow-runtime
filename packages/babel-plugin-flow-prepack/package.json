@@ -1,48 +1,31 @@
 {
   "name": "babel-plugin-flow-prepack",
-  "homepage": "https://codemix.github.io/flow-runtime",
-  "repository": "https://github.com/codemix/flow-runtime.git",
+  "homepage": "https://gajus.github.io/flow-runtime/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gajus/flow-runtime.git",
+    "directory": "packages/babel-plugin-flow-prepack"
+  },
   "version": "0.20.0",
   "description": "Transforms flow type annotations into prepack __assumeDataProperty() and __abstract() calls.",
   "main": "babel-plugin-flow-prepack.js",
-  "scripts": {
-    "lint": "eslint ./src && flow check",
-    "prepublish": "npm run build",
-    "build": "babel -d ./lib ./src",
-    "test": "mocha",
-    "watch": "mocha --watch"
-  },
   "author": "",
   "license": "MIT",
-  "devDependencies": {
-    "@babel/cli": "^7.10.3",
-    "@babel/core": "^7.10.3",
-    "@babel/plugin-proposal-class-properties": "^7.10.1",
-    "@babel/plugin-proposal-decorators": "^7.10.3",
-    "@babel/plugin-proposal-object-rest-spread": "^7.10.3",
-    "@babel/preset-env": "^7.10.3",
-    "@babel/preset-flow": "^7.10.1",
-    "@babel/preset-react": "^7.10.1",
-    "dedent": "^0.6.0",
-    "eslint": "^3.8.1",
-    "eslint-plugin-babel": "^3.3.0",
-    "eslint-plugin-flowtype": "^2.20.0",
-    "eslint-plugin-import": "^2.0.1",
-    "eslint-plugin-jsx-a11y": "^2.2.3",
-    "eslint-plugin-react": "^6.4.1",
-    "flow-bin": "^0.33.0",
-    "flow-typed": "^2.0.0",
-    "json-loader": "^0.5.4",
-    "mocha": "^3.1.2"
+  "files": [
+    "lib",
+    "!lib/__tests__",
+    "babel-plugin-flow-prepack.js"
+  ],
+  "scripts": {
+    "build": "rimraf lib && babel src --out-dir lib",
+    "test": "mocha --require @babel/register --reporter dot --timeout 15000 \"src/**/*test.js\"",
+    "watch": "npm test -- --watch",
+    "lint": "eslint src",
+    "prepublishOnly": "npm run build && npm run lint && npm test"
   },
   "dependencies": {
-    "@babel/generator": "^7.0.0",
-    "@babel/traverse": "^7.0.0",
-    "@babel/types": "^7.0.0",
-    "babylon": "^6.16.1",
-    "camelcase": "^3.0.0"
-  },
-  "eslintConfig": {
-    "extends": "./config/eslint.js"
+    "@babel/traverse": "^7.28.0",
+    "@babel/types": "^7.28.0",
+    "flow-config-parser": "^0.20.0"
   }
 }

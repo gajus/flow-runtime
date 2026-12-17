@@ -4,7 +4,7 @@ import parse from '../flowConfigParser';
 describe('Flow Config Parser', function () {
   it('should parse a very sparse configuration', function () {
 
-    const result = parse(`
+    const result = parse(String.raw`
       [ignore]
       node_modules/babel-cli/.*
       .*/__tests__/.*

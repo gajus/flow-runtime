@@ -30,8 +30,8 @@ export default async function crawlTypeDependencies (searchPaths: string[]): Pro
     const {importedTypes, globalTypes} = collectExternalTypeReferences(file);
 
     for (const key in importedTypes) {
-      const {source} = importedTypes[key];
-      if (/^\.\.?[\/|\\]/.test(source)) {
+      const {source, imported} = importedTypes[key];
+      if (/^\.\.?[/\\]/.test(source)) {
         continue;
       }
       let moduleExports = moduleDependencies[source];
@@ -39,11 +39,11 @@ export default async function crawlTypeDependencies (searchPaths: string[]): Pro
         moduleExports = {};
         moduleDependencies[source] = moduleExports;
       }
-      if (moduleExports[key]) {
-        moduleExports[key]++;
+      if (moduleExports[imported]) {
+        moduleExports[imported]++;
       }
       else {
-        moduleExports[key] = 1;
+        moduleExports[imported] = 1;
       }
     }
 

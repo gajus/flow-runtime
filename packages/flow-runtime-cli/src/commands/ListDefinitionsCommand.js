@@ -1,5 +1,5 @@
 /* @flow */
-import generate from 'babel-generator';
+import generate from '@babel/generator';
 import {format} from 'prettier';
 import path from 'path';
 

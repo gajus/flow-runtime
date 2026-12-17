@@ -2,56 +2,42 @@
   "name": "flow-runtime-cli",
   "version": "0.20.0",
   "description": "A command line tool for working with flow and flow-runtime.",
-  "main": "index.js",
+  "main": "lib/index.js",
   "bin": {
     "flow-runtime": "./flow-runtime-cli.js"
   },
   "repository": {
-    "url": "https://github.com/codemix/flow-runtime.git",
-    "type": "git"
-  },
-  "scripts": {
-    "lint": "eslint ./src && flow check",
-    "prepublish": "npm run build",
-    "build": "babel -d ./lib ./src",
-    "test": "mocha",
-    "watch": "mocha --watch"
+    "type": "git",
+    "url": "https://github.com/gajus/flow-runtime.git",
+    "directory": "packages/flow-runtime-cli"
   },
   "author": "Charles Pick <charles@codemix.com>",
   "license": "MIT",
-  "devDependencies": {
-    "@babel/cli": "^7.2.0",
-    "@babel/core": "^7.2.0",
-    "@babel/helper-plugin-utils": "^7.0.0",
-    "@babel/plugin-external-helpers": "^7.2.0",
-    "@babel/plugin-proposal-class-properties": "^7.2.1",
-    "@babel/plugin-proposal-decorators": "^7.2.0",
-    "@babel/plugin-proposal-object-rest-spread": "^7.2.0",
-    "@babel/plugin-transform-runtime": "^7.2.0",
-    "@babel/polyfill": "^7.0.0",
-    "@babel/preset-env": "^7.2.0",
-    "@babel/preset-flow": "^7.0.0",
-    "@babel/preset-react": "^7.0.0",
-    "@babel/register": "^7.0.0",
-    "babel-eslint": "^10.0.0",
-    "eslint": "^3.8.1",
-    "eslint-plugin-babel": "^3.3.0",
-    "eslint-plugin-flowtype": "^2.20.0",
-    "eslint-plugin-import": "^2.0.1",
-    "eslint-plugin-jsx-a11y": "^2.2.3",
-    "eslint-plugin-react": "^6.4.1",
-    "flow-bin": "^0.38.0",
-    "flow-typed": "^2.0.0",
-    "mocha": "^5.2.0"
+  "homepage": "https://gajus.github.io/flow-runtime/",
+  "files": [
+    "lib",
+    "!lib/__tests__",
+    "flow-runtime-cli.js",
+    "flow-builtins"
+  ],
+  "scripts": {
+    "build": "rimraf lib && babel src --out-dir lib",
+    "test": "mocha --require @babel/register --reporter dot --timeout 15000 --require ./src/typedefs.js \"src/**/*test.js\"",
+    "watch": "npm test -- --watch",
+    "lint": "eslint src",
+    "prepublishOnly": "npm run build && npm run lint && npm test"
   },
   "dependencies": {
-    "babel-plugin-flow-runtime": "^0.17.0",
-    "bluebird": "^3.4.7",
+    "@babel/generator": "^7.28.0",
+    "@babel/parser": "^7.28.0",
+    "@babel/traverse": "^7.28.0",
+    "@babel/types": "^7.28.0",
+    "babel-plugin-flow-runtime": "^0.20.0",
     "double-ended-queue": "^2.1.0-0",
     "flow-config-parser": "^0.20.0",
-    "flow-parser": "^0.38.0",
+    "flow-parser": "^0.347.0",
     "flow-runtime": "^0.20.0",
-    "minimist": "^1.2.0",
-    "prettier": "^0.11.0"
+    "minimist": "^1.2.8",
+    "prettier": "^3.7.0"
   }
 }

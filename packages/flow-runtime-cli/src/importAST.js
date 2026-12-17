@@ -43,8 +43,6 @@ export default function importAST (graph: FlowModule, file: Node) {
     let parent = id.parentPath;
     while (parent && parent.node) {
       const typeParameters = nodeTypeParameters.get(parent.node);
-      if (typeParameters) {
-      }
       if (typeParameters && typeParameters[id.node.name]) {
         return typeParameters[id.node.name];
       }

@@ -10,7 +10,7 @@ export const input = `
 export const expected = `
   import rt, { reify } from "flow-runtime";
   import { Type as _Type } from "flow-runtime";
-  const Type = rt.tdz(() => _Type);
+  const Type = /*@__PURE__*/rt.tdz(() => _Type);
   const Demo = rt.type("Demo", rt.number());
   console.log(Demo);
 `;
@@ -18,7 +18,7 @@ export const expected = `
 export const customRuntime = `
   import rt, { reify } from "flow-runtime";
   import { Type as _Type } from "flow-runtime";
-  const Type = rt.tdz(() => _Type);
+  const Type = /*@__PURE__*/rt.tdz(() => _Type);
   const Demo = rt.type("Demo", rt.number());
   console.log(Demo);
 `;

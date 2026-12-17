@@ -14,7 +14,7 @@ export const input = `
 export const expected = `
   import { Demo as _Demo } from './simplestExportType';
   import t from "flow-runtime";
-  const Demo = t.tdz(() => _Demo);
+  const Demo = /*@__PURE__*/t.tdz(() => _Demo);
 
   const Local = t.type("Local", t.number());
 
@@ -27,7 +27,7 @@ export const expected = `
 export const customRuntime = `
   import { Demo as _Demo } from './simplestExportType';
   import t from "./custom-flow-runtime";
-  const Demo = t.tdz(() => _Demo);
+  const Demo = /*@__PURE__*/t.tdz(() => _Demo);
 
   const Local = t.type("Local", t.number());
 

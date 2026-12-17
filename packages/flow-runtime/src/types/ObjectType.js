@@ -384,7 +384,7 @@ function acceptsWithoutIndexers (type: ObjectType<any>, input: Object): boolean 
 
 function acceptsExact (type: ObjectType<any>, input: Object): boolean {
   const {properties} = type;
-  for (const key in input) { // eslint-disable-line guard-for-in
+  for (const key in input) {
     if (!properties.some(property => property.key === key)) {
       return false;
     }
@@ -454,7 +454,7 @@ function *collectErrorsWithoutIndexers (type: ObjectType<any>, validation: Valid
 
 function *collectErrorsExact (type: ObjectType<any>, validation: Validation<any>, path: IdentifierPath, input: Object): Generator<ErrorTuple, void, void> {
   const {properties} = type;
-  for (const key in input) { // eslint-disable-line guard-for-in
+  for (const key in input) {
     if (!properties.some(property => property.key === key)) {
       yield [path, getErrorMessage('ERR_UNKNOWN_KEY', key), type];
     }

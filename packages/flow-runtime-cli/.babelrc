@@ -1,44 +1,4 @@
 {
-  "presets": [
-    [
-      "@babel/preset-env",
-      {
-        "targets": {
-          "node": 4
-        },
-        "exclude": [
-          "transform-regenerator"
-        ]
-      }
-    ],
-    "@babel/preset-react"
-  ],
-  "env": {
-    "development": {
-      "presets": [
-        [
-          "@babel/env",
-          {
-            "targets": {
-              "node": 4
-            },
-            "exclude": [
-              "transform-regenerator"
-            ]
-          }
-        ],
-        "@babel/preset-flow",
-        "@babel/preset-react"
-      ],
-      "plugins": [
-        [ '@babel/plugin-proposal-decorators', { legacy: true } ],
-        [ '@babel/plugin-proposal-class-properties', { loose: true } ],
-        ["flow-runtime", {
-          "warn": true,
-          "annotate": true
-        }]
-      ],
-    }
-  },
-  "passPerPreset": true
+  "extends": "../../babel.shared.json",
+  "plugins": [["flow-runtime", {"warn": true, "annotate": true}]]
 }

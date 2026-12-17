@@ -13,7 +13,6 @@ const sharedState = observable({
   isReady: false
 });
 
-const Worker: any = require("./compiler.worker");
 const cycles = new Set();
 
 type Deferred<T> = {
@@ -25,7 +24,7 @@ type Deferred<T> = {
 let SEQUENCE = 0;
 const queue: {[key: number]: Deferred<any>} = {};
 
-const sharedWorker = new Worker();
+const sharedWorker = new Worker(new URL('./compiler.worker.js', import.meta.url));
 sharedWorker.onmessage = (event: MessageEvent) => {
   sharedState.isReady = true;
   const [id, transformed, compiled, errorMessage] = (event: any).data;
@@ -46,7 +45,7 @@ function defer <T> (): Deferred<T> {
   const deferred = {};
   deferred.promise = new Promise((resolve, reject) => {
     deferred.resolve = resolve;
-    deferred.reject = reject
+    deferred.reject = reject;
   });
   return deferred;
 }
@@ -104,7 +103,7 @@ function prepareLogItem (input: any): string {
       }
     }
     else if (props.length > 0) {
-      result = `{\n${indent(props.join(',\n'))}\n}`
+      result = `{\n${indent(props.join(',\n'))}\n}`;
     }
     else {
       result = '{}';
@@ -184,7 +183,7 @@ export default class Compiler {
 
   run (): any {
     this.log = [];
-    const fn: Function = new Function('console', 'module', 'exports', 'require', this.compiled); // eslint-disable-line
+    const fn: Function = new Function('console', 'module', 'exports', 'require', this.compiled);
     const exports = {};
     const module = {exports};
     const originalEmit = t.emitWarningMessage;
@@ -227,10 +226,12 @@ export default class Compiler {
     catch (e) {
       this.fakeConsole.error(e.message);
     }
-    Object.defineProperty(t, 'emitWarningMessage', {
-      configurable: true,
-      value: originalEmit
-    });
+    finally {
+      Object.defineProperty(t, 'emitWarningMessage', {
+        configurable: true,
+        value: originalEmit
+      });
+    }
   }
 }
 

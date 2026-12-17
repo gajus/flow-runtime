@@ -1,16 +1,5 @@
 {
-  "presets": [
-    ["@babel/preset-env", {
-      "exclude": [
-        "transform-regenerator"
-      ]
-    }],
-    "@babel/preset-flow",
-    "@babel/preset-react"
-  ],
-  "plugins": [
-    [ '@babel/plugin-proposal-decorators', { legacy: true } ],
-    [ '@babel/plugin-proposal-class-properties', { loose: true } ],
-    ["flow-runtime", {warn: true, annotate: true}]
-  ]
+  "extends": "../../babel.shared.json",
+  "presets": [["@babel/preset-env", {"targets": "defaults", "modules": false}]],
+  "plugins": [["flow-runtime", {"warn": true, "annotate": true}]]
 }

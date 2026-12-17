@@ -5,20 +5,19 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {it: test, after} = require('mocha');
-const rimraf = require('rimraf');
 const webpack = require('webpack');
 const loader = require('../');
 const loaderPath = require.resolve('../');
 const runtimePath = require.resolve('flow-runtime');
 const dependencies = path.dirname(path.dirname(require.resolve('draft-js/package.json')));
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-runtime-loader-tests-'));
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flow-runtime-loader-tests-')));
 let sequence = 0;
 
 after(function cleanupFixtures() {
   const resolved = fs.realpathSync(root);
   assert.strictEqual(path.dirname(resolved), fs.realpathSync(os.tmpdir()));
   assert(path.basename(resolved).startsWith('flow-runtime-loader-tests-'));
-  rimraf.sync(resolved);
+  fs.rmSync(resolved, {recursive: true});
 });
 
 function project(files) {

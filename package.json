@@ -1,19 +1,40 @@
 {
+  "name": "flow-runtime-workspace",
   "private": true,
-  "repository": "https://github.com/codemix/flow-runtime.git",
-  "scripts": {
-    "clean": "rm -rf packages/*/node_modules packages/*/lib packages/*/dist packages/*/build node_modules *.log",
-    "test": "lerna run test",
-    "lint": "lerna run lint",
-    "build": "lerna run build",
-    "bootstrap": "lerna bootstrap",
-    "ci": "lerna bootstrap && lerna run build && lerna run test"
-  },
-  "devDependencies": {
-    "lerna": "^2.5.1"
+  "repository": "https://github.com/gajus/flow-runtime.git",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.14.0"
   },
   "workspaces": [
     "packages/*"
   ],
-  "license": "MIT"
+  "scripts": {
+    "build": "npm run build -w flow-config-parser -w flow-runtime -w babel-plugin-flow-runtime -w flow-runtime-cli -w flow-runtime-mobx -w flow-runtime-validators -w babel-plugin-flow-prepack",
+    "build:docs": "npm run build -w flow-runtime-docs",
+    "test": "npm test --workspaces --if-present && node --test test/*.test.cjs",
+    "lint": "eslint packages test",
+    "ci": "npm run build && npm run lint && npm test && npm run build:docs"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.28.0",
+    "@babel/core": "^7.28.0",
+    "@babel/eslint-parser": "^7.28.0",
+    "@babel/generator": "^7.28.0",
+    "@babel/parser": "^7.28.0",
+    "@babel/plugin-proposal-decorators": "^7.28.0",
+    "@babel/plugin-transform-class-properties": "^7.28.0",
+    "@babel/plugin-transform-modules-commonjs": "^7.28.0",
+    "@babel/plugin-transform-runtime": "^7.28.0",
+    "@babel/preset-env": "^7.28.0",
+    "@babel/preset-flow": "^7.28.0",
+    "@babel/preset-react": "^7.28.0",
+    "@babel/register": "^7.28.0",
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "mocha": "^11.7.0",
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0",
+    "rimraf": "^6.0.1"
+  }
 }

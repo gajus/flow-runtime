@@ -26,7 +26,7 @@ export default class Type <T> {
 
   accepts (input: any): boolean {
     const validation = new Validation(this.context, input);
-    for (const error of this.errors(validation, [], input)) { // eslint-disable-line no-unused-vars
+    for (const error of this.errors(validation, [], input)) {
       return false;
     }
     return true;

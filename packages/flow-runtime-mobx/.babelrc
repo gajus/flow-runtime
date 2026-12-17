@@ -1,15 +1,3 @@
 {
-  "presets": [
-    ["@babel/preset-env", {
-      "targets": {
-        "browsers": ["last 2 versions"]
-      },
-      "exclude": [
-        "transform-regenerator"
-      ]
-    }],
-    "@babel/preset-flow",
-    "@babel/preset-react"
-  ],
-  "plugins": []
+  "extends": "../../babel.shared.json"
 }

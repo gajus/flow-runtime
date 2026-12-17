@@ -5,7 +5,7 @@ import {observer} from 'mobx-react';
 import InstallInstruction from '../InstallInstruction';
 import Example from '../Example';
 
-// eslint-disable-next-line
+
 const simpleExample = `
 import parse from 'flow-config-parser';
 
@@ -24,14 +24,14 @@ flow-typed/npm
 [options]
 module.system=node
 munge_underscores=true
-module.name_mapper='.*\(.css\)' -> 'empty/object'
-module.name_mapper='.*\(.scss\)' -> 'empty/object'
-module.name_mapper='.*\(.png\)' -> 'empty/object'
+module.name_mapper='.*(.css)' -> 'empty/object'
+module.name_mapper='.*(.scss)' -> 'empty/object'
+module.name_mapper='.*(.png)' -> 'empty/object'
 module.name_mapper='.*worker-loader.*' -> 'empty/object'
 
 suppress_type=$FlowIgnore
 
-suppress_comment=\\\\(.\\\\|\\\\n\\\\)*\\\@flowIgnore.*
+suppress_comment=\\\\(.\\\\|\\\\n\\\\)*\\\\@flowIgnore.*
 
 esproposal.class_instance_fields=enable
 esproposal.class_static_fields=enable

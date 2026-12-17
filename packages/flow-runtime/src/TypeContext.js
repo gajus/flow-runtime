@@ -423,14 +423,14 @@ export default class TypeContext {
 
   *declarations (): Generator<[string, Type<any> | TypeConstructor<any>], void, void> {
     const nameRegistry: NameRegistry = (this: $FlowIssue<252>)[NameRegistrySymbol];
-    for (const key in nameRegistry) { // eslint-disable-line guard-for-in
+    for (const key in nameRegistry) {
       yield [key, nameRegistry[key]];
     }
   }
 
   *modules (): Generator<ModuleDeclaration, void, void> {
     const moduleRegistry: ModuleRegistry = (this: $FlowIssue<252>)[ModuleRegistrySymbol];
-    for (const key in moduleRegistry) { // eslint-disable-line guard-for-in
+    for (const key in moduleRegistry) {
       yield moduleRegistry[key];
     }
   }
@@ -703,7 +703,7 @@ export default class TypeContext {
         target.superClass = item;
       }
       else if (item != null && typeof item === 'object' && !(item instanceof Type)) {
-        for (const propertyName in item) { // eslint-disable-line
+        for (const propertyName in item) {
           properties.push(this.property(propertyName, (item: any)[propertyName]));
         }
       }
@@ -795,7 +795,7 @@ export default class TypeContext {
   object <T: {}> (head: ? ValidObjectBody<T> | $ObjMap<T, <V>(v: V) => Type<V>>, ...tail: ValidObjectBody<T>[]): ObjectType<T> {
     const target = new ObjectType(this);
     if (head != null && typeof head === 'object' && !(head instanceof Type)) {
-      for (const propertyName in head) { // eslint-disable-line
+      for (const propertyName in head) {
         target.properties.push(this.property(propertyName, head[propertyName]));
       }
     }

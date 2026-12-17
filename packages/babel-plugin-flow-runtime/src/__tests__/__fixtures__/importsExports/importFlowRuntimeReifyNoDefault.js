@@ -11,7 +11,7 @@ export const expected = `
   import { reify } from "flow-runtime";
   import { Type as _Type } from "flow-runtime";
   import t from "flow-runtime";
-  const Type = t.tdz(() => _Type);
+  const Type = /*@__PURE__*/t.tdz(() => _Type);
   const Demo = t.type("Demo", t.number());
   console.log(Demo);
 `;
@@ -20,7 +20,7 @@ export const customRuntime = `
   import { reify } from "flow-runtime";
   import { Type as _Type } from "flow-runtime";
   import t from "./custom-flow-runtime";
-  const Type = t.tdz(() => _Type);
+  const Type = /*@__PURE__*/t.tdz(() => _Type);
   const Demo = t.type("Demo", t.number());
   console.log(Demo);
 `;

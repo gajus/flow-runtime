@@ -15,7 +15,7 @@ function checkGenericType (context: TypeContext, expected: GenericType, input: F
     // There is little else we can do here, so accept anything.
     return true;
   }
-  else if (impl === input || impl.isPrototypeOf(input)) {
+  else if (impl === input || Object.prototype.isPrototypeOf.call(impl, input)) {
     return true;
   }
 

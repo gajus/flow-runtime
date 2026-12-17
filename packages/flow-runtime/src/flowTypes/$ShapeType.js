@@ -28,7 +28,7 @@ export default class $ShapeType<T> extends Type<$Shape<T>> {
     type = type.unwrap();
     invariant(typeof type.getProperty === 'function', 'Can only $Shape<T> object types.');
 
-    for (const key in input) { // eslint-disable-line guard-for-in
+    for (const key in input) {
       const property = type.getProperty(key);
       if (!property) {
         continue;
@@ -44,7 +44,7 @@ export default class $ShapeType<T> extends Type<$Shape<T>> {
     }
     type = type.unwrap();
     invariant(typeof type.getProperty === 'function', 'Can only $Shape<T> object types.');
-    for (const key in input) { // eslint-disable-line guard-for-in
+    for (const key in input) {
       const property = type.getProperty(key);
       if (!property || !property.accepts(input)) {
         return false;

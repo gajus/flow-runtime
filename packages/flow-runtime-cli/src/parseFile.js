@@ -1,6 +1,6 @@
 /* @flow */
 
-import {parse} from 'babylon';
+import {parse} from '@babel/parser';
 import path from 'path';
 
 
@@ -22,9 +22,10 @@ export default async function parseFile (filename: string): Promise<FileNode> {
       'flow',
       'doExpressions',
       'objectRestSpread',
-      'decorators',
+      'decorators-legacy',
       'classProperties',
-      'exportExtensions',
+      'exportDefaultFrom',
+      'exportNamespaceFrom',
       'asyncGenerators',
       'functionBind',
       'functionSent'

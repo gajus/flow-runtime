@@ -2,7 +2,7 @@
 
 import {equal, ok} from 'assert';
 import {fs} from '../util';
-import generate from 'babel-generator';
+import generate from '@babel/generator';
 import {format} from 'prettier';
 import os from 'os';
 import path from 'path';
@@ -14,7 +14,7 @@ import crawlTypeDependencies from '../crawlTypeDependencies';
 const expected = `
 import t from "flow-runtime";
 t.declare(
-  t.module("fixture-package", t => {
+  t.module("fixture-package", (t) => {
     t.declare(t.type("ExternalUser", t.object(t.property("name", t.string()))));
   })
 );
@@ -33,7 +33,7 @@ describe('JS Flow Package Definitions', () => {
 
       ok(definitions.get('fixture-package', 'ExternalUser'));
 
-      const code = format(generate(buildProgram(null, dependencies, definitions)).code);
+      const code = await format(generate(buildProgram(null, dependencies, definitions)).code, {parser: 'babel', trailingComma: 'none'});
       equal(code.trim(), expected.trim());
     }
     finally {

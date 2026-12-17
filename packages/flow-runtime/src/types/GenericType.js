@@ -35,7 +35,7 @@ export default class GenericType extends TypeConstructor {
       return compareTypes(input, expected);
     } else if (
       input instanceof GenericType &&
-      (input.impl === impl || (impl && impl.isPrototypeOf(input.impl)))
+      (input.impl === impl || (impl && Object.prototype.isPrototypeOf.call(impl, input.impl)))
     ) {
       return 0;
     } else {
