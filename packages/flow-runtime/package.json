@@ -17,7 +17,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "rimraf dist && rollup -c config/rollup.config.mjs",
+    "build": "rimraf dist && rollup -c config/rollup.config.mjs && node -e \"require('fs').copyFileSync('flow-runtime.js.flow', 'dist/flow-runtime.js.flow')\"",
     "test": "mocha --require @babel/register --reporter dot --timeout 15000 \"src/**/*test.js\"",
     "watch": "npm test -- --watch",
     "lint": "eslint src",

@@ -14,7 +14,8 @@
     "build:docs": "npm run build -w flow-runtime-docs",
     "test": "npm test --workspaces --if-present && node --test test/*.test.cjs",
     "lint": "eslint packages test",
-    "ci": "npm run build && npm run lint && npm test && npm run build:docs"
+    "ci": "npm run build && npm run lint && npm run typecheck && npm test && npm run build:docs",
+    "typecheck": "node test/check-flow.cjs"
   },
   "devDependencies": {
     "@babel/cli": "^7.28.0",
@@ -32,6 +33,7 @@
     "@babel/register": "^7.28.0",
     "@eslint/js": "^9.39.0",
     "eslint": "^9.39.0",
+    "flow-bin": "0.347.0",
     "mocha": "^11.7.0",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",

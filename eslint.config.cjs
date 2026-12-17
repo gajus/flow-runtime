@@ -4,7 +4,7 @@ const parser = require('@babel/eslint-parser');
 module.exports = [
   {ignores: ['**/lib/**', '**/dist/**', '**/build/**', '**/flow-builtins/**', '**/flow-typed/**']},
   {
-    files: ['packages/*/src/**/*.js', 'packages/*/example/**/*.js', 'packages/flow-runtime-loader/**/*.js', 'test/**/*.cjs'],
+    files: ['packages/*/src/**/*.js', 'packages/*/example/**/*.js', 'packages/flow-runtime-loader/**/*.js', 'test/**/*.cjs', 'test/flow/**/*.js'],
     languageOptions: {
       parser,
       parserOptions: {

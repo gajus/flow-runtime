@@ -1,0 +1,65 @@
+// @flow
+// Public validation API. The Babel plugin replaces reify casts at compile time.
+declare export class Type<T> {
+  typeName: string;
+  accepts(input: mixed): boolean;
+  acceptsType(type: Type<any>): boolean;
+  assert(value: mixed): T;
+  unwrap(): Type<any>;
+  toString(): string;
+  toJSON(): mixed;
+}
+
+declare export class TypeAlias<T> extends Type<T> {
+  name: string;
+  addConstraint(...constraints: Array<(value: T) => ?string>): this;
+}
+
+declare export class ObjectTypeProperty<K, V> extends Type<any> {
+  key: K;
+  value: Type<V>;
+  optional: boolean;
+}
+
+declare export class ObjectType<T> extends Type<T> {
+  properties: Array<ObjectTypeProperty<string | number, any>>;
+  getProperty(key: string | number): ?ObjectTypeProperty<string | number, any>;
+}
+
+export type Validation = {
+  hasErrors(path?: Array<string | number>): boolean,
+  toJSON(): mixed,
+  ...
+};
+
+export type Runtime = {
+  any(): Type<any>,
+  mixed(): Type<mixed>,
+  number(value?: number): Type<number>,
+  string(value?: string): Type<string>,
+  boolean(value?: boolean): Type<boolean>,
+  null(): Type<null>,
+  void(): Type<void>,
+  literal<T>(value: T): Type<T>,
+  nullable<T>(type: Type<T>): Type<?T>,
+  array<T>(type: Type<T>): Type<Array<T>>,
+  union<A, B>(a: Type<A>, b: Type<B>): Type<A | B>,
+  property<K, V>(key: K, type: Type<V>, optional?: boolean): ObjectTypeProperty<K, V>,
+  object(...fields: Array<mixed>): ObjectType<any>,
+  exactObject(...fields: Array<mixed>): ObjectType<any>,
+  type<T>(name: string, type: Type<T>): TypeAlias<T>,
+  typeOf<T>(value: T): Type<T>,
+  getAnnotation(value: mixed): ?Type<any>,
+  ref(target: mixed, ...args: Array<Type<any>>): Type<any>,
+  refinement<T>(base: Type<T>, ...checks: Array<(value: T) => ?string>): Type<T>,
+  validate<T>(type: Type<T>, value: mixed, prefix?: string): Validation,
+  assert<T>(type: Type<T>, value: mixed, prefix?: string): T,
+  warn<T>(type: Type<any>, value: T, prefix?: string): T,
+  makeTypeError(validation: Validation): ?TypeError,
+  makeWarningMessage(validation: Validation): ?string,
+  makeJSONError(validation: Validation): ?Array<mixed>,
+  createContext(): Runtime,
+  [name: string]: any
+};
+declare export var reify: any;
+declare export default Runtime;
