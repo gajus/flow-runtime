@@ -1,6 +1,6 @@
 /* @flow */
 
-import path from 'path';
+import {findPackageDefinition} from 'babel-plugin-flow-runtime';
 
 import findFiles from './findFiles';
 import parseFile from './parseFile';
@@ -17,6 +17,7 @@ export type ModuleDependencyDict = {
 export type CrawledDependencies = {
   globalDependencies: DependencyDict;
   moduleDependencies: ModuleDependencyDict;
+  packageDefinitions: {[name: string]: string};
 };
 
 export default async function crawlTypeDependencies (searchPaths: string[]): Promise<CrawledDependencies> {
@@ -25,14 +26,24 @@ export default async function crawlTypeDependencies (searchPaths: string[]): Pro
 
   const globalDependencies = {};
   const moduleDependencies = {};
+  const packageDefinitions = Object.create(null);
 
   for (const file of files) {
     const {importedTypes, globalTypes} = collectExternalTypeReferences(file);
 
     for (const key in importedTypes) {
-      const {source, imported} = importedTypes[key];
+      const {source, imported, isDefault, isNamespace} = importedTypes[key];
       if (/^\.\.?[/\\]/.test(source)) {
         continue;
+      }
+      if (!isDefault && !isNamespace) {
+        const shadow = findPackageDefinition(file.filename, source);
+        if (shadow) {
+          if (packageDefinitions[source] && packageDefinitions[source] !== shadow) {
+            throw new Error(`Multiple Flow definitions resolve for ${source}`);
+          }
+          packageDefinitions[source] = shadow;
+        }
       }
       let moduleExports = moduleDependencies[source];
       if (!moduleExports) {
@@ -57,5 +68,5 @@ export default async function crawlTypeDependencies (searchPaths: string[]): Pro
       }
     }
   }
-  return {globalDependencies, moduleDependencies};
+  return {globalDependencies, moduleDependencies, packageDefinitions};
 }

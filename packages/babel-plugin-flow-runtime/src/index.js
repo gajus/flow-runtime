@@ -53,3 +53,5 @@ export {
   findIdentifiers,
   getTypeParameters
 };
+
+export {default as findPackageDefinition} from './findPackageDefinition';

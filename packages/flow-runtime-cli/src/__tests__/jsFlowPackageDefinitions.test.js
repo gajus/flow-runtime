@@ -1,6 +1,7 @@
 /* @flow */
 
-import {equal, ok} from 'assert';
+import findFiles from '../findFiles';
+import {deepStrictEqual, equal, ok} from 'assert';
 import {fs} from '../util';
 import generate from '@babel/generator';
 import {format} from 'prettier';
@@ -24,6 +25,9 @@ describe('JS Flow Package Definitions', () => {
   it('uses package index.js.flow definitions for imported package types', async () => {
     const workspace = await createPackageFixture();
     try {
+      const entry = path.join(workspace, 'node_modules/fixture-package/index.js');
+      deepStrictEqual(await findFiles(entry), [entry + '.flow']);
+      deepStrictEqual(await findFiles(entry, path.dirname(entry), entry + '.flow'), [entry + '.flow']);
       const dependencies = await crawlTypeDependencies([
         path.join(workspace, 'src')
       ]);

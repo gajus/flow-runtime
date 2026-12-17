@@ -8,6 +8,7 @@ import loadFlowConfig from './loadFlowConfig';
 
 import getTypeParameters from './getTypeParameters';
 import {ok as invariant} from 'assert';
+import findPackageDefinition from './findPackageDefinition';
 import type {Node, NodePath} from '@babel/traverse';
 
 const flowConfig = loadFlowConfig();
@@ -36,6 +37,9 @@ export default function transformVisitors (context: ConversionContext): Object {
         }
 
         const isImportType = path.node.importKind === 'type';
+        const source = path.node.source.value;
+        const filename = path.hub && path.hub.file && path.hub.file.opts.filename;
+        let hasCompanion;
         const declarations = [];
 
         for (const specifier of path.get('specifiers')) {
@@ -44,6 +48,24 @@ export default function transformVisitors (context: ConversionContext): Object {
           }
           const local = specifier.get('local');
           const {name} = local.node;
+          let resolveType;
+          if (specifier.isImportSpecifier()) {
+            if (hasCompanion === undefined) {
+              hasCompanion = Boolean(findPackageDefinition(filename, source));
+            }
+            if (hasCompanion) {
+              // Defer lookup until use, just like ordinary imported types. Keep
+              // the value export as a fallback when no definitions were loaded.
+              const module = context.call('import', t.stringLiteral(source));
+              const entry = path.scope.generateUidIdentifier('module');
+              const imported = specifier.node.imported;
+              const get = t.callExpression(t.memberExpression(entry, t.identifier('get')), [
+                t.stringLiteral(imported.name || imported.value)
+              ]);
+              resolveType = t.callExpression(t.arrowFunctionExpression([entry],
+                t.logicalExpression('&&', entry, get)), [module]);
+            }
+          }
           const replacement = path.scope.generateUidIdentifier(name);
           local.node.name = replacement.name;
           declarations.push(t.variableDeclaration('const', [
@@ -52,7 +74,7 @@ export default function transformVisitors (context: ConversionContext): Object {
               t.addComment(
                 context.call('tdz', t.arrowFunctionExpression(
                   [],
-                  replacement
+                  resolveType ? t.logicalExpression('||', resolveType, replacement) : replacement
                 )),
                 'leading',
                 '@__PURE__'

@@ -1,68 +1,41 @@
 /* @flow */
-
-import {fs} from './util';
+import {readdir, stat} from 'fs/promises';
 import path from 'path';
 
 export default async function findFiles (...input: string[]): Promise<string[]> {
-  const found = [];
+  const found = new Set();
   for (const item of input) {
     try {
       await collectFiles(item, found);
-    } catch ( err ) {
-      console.error(`Ignore files from ${item}: ${err}`);
+    }
+    catch (error) {
+      console.error(`Ignore files from ${item}: ${error}`);
     }
   }
-  return found;
+  return Array.from(found);
 }
 
-async function collectFiles (fileOrDir: string, collected: string[]): Promise<string[]> {
-  const stat = await fs.statAsync(fileOrDir);
-  if (stat.isDirectory()) {
-    for (const item of await fs.readdirAsync(fileOrDir)) {
-      await collectFiles(path.join(fileOrDir, item), collected);
+async function collectFiles (filename: string, found: Set<string>): Promise<void> {
+  const info = await stat(filename);
+  if (info.isDirectory()) {
+    for (const item of await readdir(filename)) {
+      await collectFiles(path.join(filename, item), found);
     }
   }
-  else if (isJavaScriptFile(fileOrDir)) {
-    await addJavaScriptFile(fileOrDir, collected);
-  }
-  return collected;
-}
-
-async function addJavaScriptFile (filename: string, collected: string[]) {
-  if (isFlowDefinitionFile(filename)) {
-    const runtimeFile = filename.replace(/\.flow$/, '');
-    const runtimeIndex = collected.indexOf(runtimeFile);
-    if (runtimeIndex !== -1) {
-      collected.splice(runtimeIndex, 1);
+  else if (info.isFile() && /\.js(x|m|\.flow)?$/.test(filename)) {
+    // Direct file arguments and directory scans must agree on the same file.
+    if (filename.endsWith('.js')) {
+      const companion = filename + '.flow';
+      try {
+        if ((await stat(companion)).isFile()) {
+          found.add(companion);
+          return;
+        }
+      }
+      catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
     }
-    if (collected.indexOf(filename) === -1) {
-      collected.push(filename);
-    }
-    return;
-  }
-
-  if (await hasFlowDefinitionFile(filename)) {
-    return;
-  }
-  else if (collected.indexOf(filename) === -1) {
-    collected.push(filename);
-  }
-}
-
-function isJavaScriptFile (filename: string): boolean {
-  return /\.js(x|m)?$/.test(filename) || isFlowDefinitionFile(filename);
-}
-
-function isFlowDefinitionFile (filename: string): boolean {
-  return /\.js\.flow$/.test(filename);
-}
-
-async function hasFlowDefinitionFile (filename: string): Promise<boolean> {
-  try {
-    await fs.statAsync(`${filename}.flow`);
-    return true;
-  }
-  catch (e) {
-    return false;
+    found.add(filename);
   }
 }

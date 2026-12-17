@@ -14,6 +14,7 @@ module.exports = {
   resolve: {
     fallback: {
       fs: false,
+      module: false,
       path: require.resolve('path-browserify'),
       assert: require.resolve('assert/')
     }
