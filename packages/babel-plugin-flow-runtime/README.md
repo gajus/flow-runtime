@@ -65,7 +65,10 @@ The plugin supports the following options:
 
 - `assert` - Boolean, indicates whether types should be asserted at runtime. Defaults to `true` if `process.env.NODE_ENV === 'development'`, otherwise `false`.
 - `warn` reports validation failures and formatting exceptions while returning the input. A custom warning hook can still throw.
-- `optInOnly` limits transformation to files marked with `/* @flow-runtime */`.
+- `optInOnly` limits transformation to files marked with `/* @flow-runtime */`. A bare pragma respects explicit plugin settings. Use `/* @flow-runtime assert */` to override warning mode or `/* @flow-runtime enable */` for the configured defaults.
+- `propTypes` controls React prop validation independently. Set it to `true` to generate prop types with assertions disabled.
+- `suppressTypes` accepts an array of names to skip, including qualified names like `React.Node`. Skipping a type removes its runtime check.
+- `declarationModules` lists modules whose named type imports should use the CLI-generated registry. Load the generated file first. Ordinary value imports still load from JavaScript.
 - `annotate` - Boolean, indicates whether object or function values that have type annotations should be decorated with those types at runtime. Defaults to `true`.
 - `libraryName` - String, indicates which runtime to use. Defaults to `flow-runtime`
 - `useRequire` - Boolean, defaults to `false`. When `true`, the generated runtime binding is `const t = require('flow-runtime')` (using `libraryName` when configured), so CommonJS input needs no additional module transform for this binding. The runtime must expose the CommonJS API directly. Existing user-authored imports and exports are not converted; they still need their normal module pipeline. A top-level binding that shadows `require` produces a compile error when a runtime load is needed.
@@ -140,7 +143,7 @@ type Props = {
   name: string;
 };
 
-export class App extends React.Component<void, Props, void> {
+export class App extends React.Component<Props> {
   render () {
     return <h1>{this.props.name}</h1>;
   }

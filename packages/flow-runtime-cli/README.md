@@ -91,6 +91,10 @@ In your entry point (e.g. `index.js`) your first import should be:
 import './typedefs';
 ```
 
+## Local declarations on master
+
+Run `flow-runtime generate src` to collect referenced globals and modules from `flow-typed` and the directories in `[libs]` and `[include]`. Use paths relative to the nearest `.flowconfig`, or paths beginning with `<PROJECT_ROOT>`. For a dependency with a JavaScript implementation and a separate declaration such as `declare module 'models'`, set `{"declarationModules":["models"]}` on the Babel plugin. Named type imports will read from the registry populated by your generated file. Value imports still load JavaScript.
+
 ## Package declarations on master
 
 For a named type import from a Node-resolvable package, the CLI looks for a companion such as `index.js.flow` beside the JavaScript entry point. A package that exports a type alias can supply a validator even when the JavaScript was compiled without Flow metadata. Load the generated declarations before using that type. Without those declarations, the plugin falls back to the runtime export. This feature covers named aliases and does not implement every Flow resolution rule.

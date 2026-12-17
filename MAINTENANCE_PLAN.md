@@ -8,7 +8,7 @@ The December 2026 refresh covers all 61 pull requests open at [a9b7e1d](https://
 - **Warnings**. Warning mode reports failures during validation and error formatting. A custom warning handler can still throw. Assertions remain strict.
 - **Compilation**. The plugin targets Babel 7. ES imports remain the default. Set [`useRequire`](packages/babel-plugin-flow-runtime/README.md) to emit a CommonJS runtime import. Package discovery prefers a paired `.js.flow` declaration. Try the [experimental webpack 5 loader](packages/flow-runtime-loader) for imports of declaration files.
 - **CLI**. The command now exits with a failure status for unreadable inputs, parse errors and unknown commands. Check the exit status when generating declarations in a build.
-- **Development**. Follow the [npm workspace instructions](README.md#development). Use Node 22.14 or newer for the repository. [CI](.github/workflows/ci.yml) tests Node 22, 24 and 26 and builds the docs on 26. It runs lint, transform fixtures, runtime and integration tests. There is no separate Flow static type check.
+- **Development**. Follow the [npm workspace instructions](README.md#development). Use Node 22.14 or newer for the repository. [CI](.github/workflows/ci.yml) tests Node 22, 24 and 26 and builds the docs on 26. It runs lint, transform fixtures, runtime and integration tests. The subsequent [issue review](ISSUE_REVIEW.md) added Flow checks for the public runtime API. Legacy implementation sources remain outside that check.
 
 ## Contributor PRs
 
@@ -46,7 +46,7 @@ The [npm lockfile](package-lock.json) replaces the Yarn and Lerna setup. The ver
 
 ## Follow-up work
 
-1. Before publishing, reconcile package versions with npm. The workspace plugin needs `flow-config-parser@^0.20.0`. A local workspace can satisfy that range even when a registry install cannot. Test packed artifacts in a clean consumer project, then verify the parser, runtime and plugin together from the release channel.
+1. Before publishing, reconcile package versions with npm. The workspace plugin needs `flow-config-parser@^0.20.0`. A local workspace can satisfy that range even when a registry install cannot. Repeat the isolated consumer tests with the release artifacts, then verify the parser, runtime and plugin together from the release channel.
 2. Establish a supported Flow syntax baseline and a static checking strategy for the legacy source. Expand execution tests when adding syntax support.
 3. Update the docs UI dependencies together. The site still uses React 16, MobX 3 and an early Bootstrap 4 version. Check the playground and bundle size after each change.
 4. Review incoming PRs weekly. Link overlapping work early, request a regression case for each fix and keep the CI matrix passing.

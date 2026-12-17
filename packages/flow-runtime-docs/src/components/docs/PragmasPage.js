@@ -55,7 +55,7 @@ export default class PragmasPage extends Component {
           <p>When used with Flow, they should appear <em>after</em> Flow's own special comment:</p>
           <pre>{'// @flow\n// @flow-runtime'}</pre>
           <p>The behaviour of the plugin changes depending on the options you specify at the end of the comment:</p>
-          <p><code>{'/* @flow-runtime */'}</code>: no options is the equivalent of specifying <code>{'/* @flow-runtime assert, annotate */'}</code>.</p>
+          <p><code>{'/* @flow-runtime */'}</code> enables the plugin. By default it enables assertions and annotations. Explicit plugin settings still apply.</p>
           <p><code>{'/* @flow-runtime ignore */'}</code>: ignore the whole file, don't process it at all, no assertions or type transformations.</p>
           <p><code>{'/* @flow-runtime assert */'}</code>: any type error in the file will throw an exception.</p>
           <p><code>{'/* @flow-runtime warn */'}</code>: turns type errors into warnings rather than exceptions.</p>

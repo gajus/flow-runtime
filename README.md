@@ -12,7 +12,7 @@ User.assert({name: 'Ada'});
 User.accepts({name: 42}); // false
 ```
 
-[Documentation](https://gajus.github.io/flow-runtime/) · [Playground](https://gajus.github.io/flow-runtime/#/try) · [Maintenance and compatibility notes](MAINTENANCE_PLAN.md)
+[Documentation](https://gajus.github.io/flow-runtime/) · [Playground](https://gajus.github.io/flow-runtime/#/try) · [Maintenance and compatibility notes](MAINTENANCE_PLAN.md) · [Issue resolutions and usage examples](ISSUE_REVIEW.md)
 
 ## Maintenance status
 
@@ -41,7 +41,7 @@ npm ci
 npm run ci
 ```
 
-The CI script builds the libraries in dependency order, runs lint, workspace and integration tests, and builds the docs. For a shorter development cycle, run `npm run build` once, then use a focused command.
+The CI script builds the libraries in dependency order, runs lint, checks the public Flow declarations with a consumer fixture, runs workspace and integration tests, and builds the docs. For a shorter development cycle, run `npm run build` once, then use a focused command.
 
 ```sh
 npm test -w flow-runtime
