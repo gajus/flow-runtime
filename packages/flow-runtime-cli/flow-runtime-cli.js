@@ -5,4 +5,7 @@ const argv = process.argv.slice(2);
 
 const run = require('./lib').default;
 
-run(argv);
+run(argv).catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

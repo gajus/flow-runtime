@@ -5,12 +5,7 @@ import path from 'path';
 export default async function findFiles (...input: string[]): Promise<string[]> {
   const found = new Set();
   for (const item of input) {
-    try {
-      await collectFiles(item, found);
-    }
-    catch (error) {
-      console.error(`Ignore files from ${item}: ${error}`);
-    }
+    await collectFiles(item, found);
   }
   return Array.from(found);
 }

@@ -84,7 +84,9 @@ If your source files are in a folder called `src`, run:
 flow-runtime generate ./src > ./src/typedefs.js
 ```
 
-then, in your entry point (e.g. `index.js`) your first import should be:
+On `master`, commands exit with a nonzero status for an unknown command, an unreadable input path or a parse error. Check the exit status before using generated output.
+
+In your entry point (e.g. `index.js`) your first import should be:
 ```js
 import './typedefs';
 ```

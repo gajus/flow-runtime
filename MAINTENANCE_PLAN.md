@@ -7,6 +7,7 @@ The December 2026 refresh covers all 61 pull requests open at [a9b7e1d](https://
 - **Validation**. Checked functions can now fail on a missing return, including when an async function resolves to an invalid value. `$ReadOnlyArray<T>` checks elements and preserves the original array. Flow enforces write restrictions. Typed Maps check keys and values even with a polyfilled constructor.
 - **Warnings**. Warning mode reports failures during validation and error formatting. A custom warning handler can still throw. Assertions remain strict.
 - **Compilation**. The plugin targets Babel 7. ES imports remain the default. Set [`useRequire`](packages/babel-plugin-flow-runtime/README.md) to emit a CommonJS runtime import. Package discovery prefers a paired `.js.flow` declaration. Try the [experimental webpack 5 loader](packages/flow-runtime-loader) for imports of declaration files.
+- **CLI**. The command now exits with a failure status for unreadable inputs, parse errors and unknown commands. Check the exit status when generating declarations in a build.
 - **Development**. Follow the [npm workspace instructions](README.md#development). Use Node 22.14 or newer for the repository. [CI](.github/workflows/ci.yml) tests Node 22, 24 and 26 and builds the docs on 26. It runs lint, transform fixtures, runtime and integration tests. There is no separate Flow static type check.
 
 ## Contributor PRs

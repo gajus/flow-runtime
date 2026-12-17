@@ -1,14 +1,8 @@
 /* @flow */
-import generate from '@babel/generator';
-import {format} from 'prettier';
-import path from 'path';
-
-import crawlTypeDependencies from '../crawlTypeDependencies';
 import crawlTypeDefinitions from '../crawlTypeDefinitions';
+import {getDefinitionFolders} from '../generateDefinitions';
 import loadFlowConfig from '../loadFlowConfig';
-import buildProgram from '../buildProgram';
 
-import type {FlowConfig} from 'flow-config-parser';
 import type {Argv} from '../';
 import type {FlowModule} from '../Graph';
 
@@ -51,15 +45,4 @@ function dumpModule (module: FlowModule, indent: number = 0): string {
   }
 
   return lines.filter(String).join('\n');
-}
-
-function getDefinitionFolders (config: ? FlowConfig): string[] {
-  const dirnames = [path.resolve(__dirname, '..', '..', 'flow-builtins')];
-  if (config) {
-    dirnames.push(...config.get('include'));
-  }
-  if (dirnames.length === 1) {
-    dirnames.push('./flow-typed');
-  }
-  return dirnames;
 }

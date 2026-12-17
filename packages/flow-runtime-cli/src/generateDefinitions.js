@@ -28,7 +28,7 @@ export default async function generateDefinitions (searchPaths: string[]) {
 };
 
 
-function getDefinitionFolders (config: ? FlowConfig): string[] {
+export function getDefinitionFolders (config: ? FlowConfig): string[] {
   const dirnames = [path.resolve(__dirname, '..', 'flow-builtins')];
   if (config) {
     dirnames.push(...config.get('include'), ...config.get('libs'));
