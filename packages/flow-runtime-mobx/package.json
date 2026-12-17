@@ -6,7 +6,7 @@
     "url": "https://github.com/gajus/flow-runtime.git",
     "directory": "packages/flow-runtime-mobx"
   },
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Adds mobx support to flow-runtime.",
   "main": "flow-runtime-mobx.js",
   "author": "Charles Pick <charles@codemix.com>",
@@ -29,7 +29,7 @@
     "prepublishOnly": "npm run build && npm run lint && npm test"
   },
   "devDependencies": {
-    "flow-runtime": "^0.20.0",
+    "flow-runtime": "^0.20.1",
     "mobx": "^3.6.2"
   }
 }

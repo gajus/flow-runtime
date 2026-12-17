@@ -6,7 +6,7 @@
     "url": "https://github.com/gajus/flow-runtime.git",
     "directory": "packages/babel-plugin-flow-prepack"
   },
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Transforms flow type annotations into prepack __assumeDataProperty() and __abstract() calls.",
   "main": "babel-plugin-flow-prepack.js",
   "author": "",
@@ -26,6 +26,6 @@
   "dependencies": {
     "@babel/traverse": "^7.28.0",
     "@babel/types": "^7.28.0",
-    "flow-config-parser": "^0.20.0"
+    "flow-config-parser": "^0.20.1"
   }
 }

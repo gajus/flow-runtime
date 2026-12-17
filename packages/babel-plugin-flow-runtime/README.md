@@ -55,9 +55,11 @@ Next, add the following to your babel configuration or `.babelrc`:
 }
 ```
 
-## Behavior on master
+## Changes in 0.20.1
 
-These changes are unreleased. `$ReadOnlyArray<T>` validates the elements and preserves array identity. Flow handles write restrictions. Functions with checked return types now validate fallthrough, including async functions declared to return a Promise.
+Upgrade `flow-runtime` to 0.20.1 alongside the plugin so that generated calls can use the new helpers.
+
+`$ReadOnlyArray<T>` validates the elements and preserves array identity. Flow handles write restrictions. Functions with checked return types now validate fallthrough, including async functions declared to return a Promise.
 
 ## Options
 

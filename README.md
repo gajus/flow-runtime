@@ -16,7 +16,7 @@ User.accepts({name: 42}); // false
 
 ## Maintenance status
 
-The repository has resumed development for existing Flow applications. The Babel plugin supports a subset of Flow syntax. See its [transform fixtures](packages/babel-plugin-flow-runtime/src/__tests__/__fixtures__) for examples. The latest changes on `master` are **unreleased**. The npm packages and hosted documentation may differ from this checkout.
+The repository has resumed development for existing Flow applications. The Babel plugin supports a subset of Flow syntax. See its [transform fixtures](packages/babel-plugin-flow-runtime/src/__tests__/__fixtures__) for examples. When upgrading to **0.20.1**, update `flow-runtime` and `babel-plugin-flow-runtime` together. The Babel 7 plugin can generate calls to new runtime helpers and now checks missing returns. Review the [upgrade notes](MAINTENANCE_PLAN.md#what-to-check-when-upgrading) before enabling assertions.
 
 ## Packages
 

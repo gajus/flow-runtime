@@ -33,4 +33,4 @@ Options are JSON-serializable `babel-plugin-flow-runtime` options, such as `libr
 
 ## Development
 
-This workspace targets webpack 5 and Babel 7. It uses the unreleased workspace plugin and runtime. From the repository root run `npm ci`, `npm run build` and `npm test -w flow-runtime-loader`. Tests compile real webpack bundles and check DraftJS data, nested types, aliases, mixed imports, cycles, source maps and build failures.
+This workspace targets webpack 5 and Babel 7. It uses the workspace plugin and runtime. From the repository root run `npm ci`, `npm run build` and `npm test -w flow-runtime-loader`. Tests compile real webpack bundles and check DraftJS data, nested types, aliases, mixed imports, cycles, source maps and build failures.

@@ -1,6 +1,6 @@
 # Issue review and usage notes
 
-This review covers the 55 issues open on 17 December 2026 after the [pull request review](MAINTENANCE_PLAN.md). All changes described here are on `master` and unreleased. Use the runtime and Babel plugin from the same checkout. Newer generated code may call helpers that older npm releases lack.
+This review covers the 55 issues open on 17 December 2026 after the [pull request review](MAINTENANCE_PLAN.md). Use version 0.20.1 of both the runtime and Babel plugin for the examples below. Newer generated code may call helpers that older npm releases lack.
 
 ## Validation and introspection
 
@@ -60,4 +60,4 @@ const message = t.makeWarningMessage(validation);
 | [#163](https://github.com/gajus/flow-runtime/issues/163) | The moved-file report lacks a reproduction against the current plugin. Rebuild with a fresh bundler cache and check relative imports if it recurs. |
 | [#170](https://github.com/gajus/flow-runtime/issues/170), [#193](https://github.com/gajus/flow-runtime/issues/193), [#205](https://github.com/gajus/flow-runtime/issues/205) | These reports depend on historical React Native internals and bundler configurations. The reduced qualified-name failure is covered above. Full device and framework compatibility is unverified. |
 | [#218](https://github.com/gajus/flow-runtime/issues/218) | The browser build targets modern JavaScript. Applications supporting older embedded browsers need their own transpilation and polyfills. |
-| [#231](https://github.com/gajus/flow-runtime/issues/231) | Git tags and npm releases diverged. No old tag will be published as part of this cleanup. The [release follow-up](MAINTENANCE_PLAN.md#follow-up-work) tracks version alignment and consumer verification. |
+| [#231](https://github.com/gajus/flow-runtime/issues/231) | Git tags and npm releases diverged. The [release workflow](README.md#publishing-to-npm) uses version bumps on `master` starting with 0.20.1. The old `v0.20.0` tag points to earlier code. |

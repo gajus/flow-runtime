@@ -84,17 +84,17 @@ If your source files are in a folder called `src`, run:
 flow-runtime generate ./src > ./src/typedefs.js
 ```
 
-On `master`, commands exit with a nonzero status for an unknown command, an unreadable input path or a parse error. Check the exit status before using generated output.
+As of 0.20.1, commands exit with a nonzero status for an unknown command, an unreadable input path or a parse error. Check the exit status before using generated output.
 
 In your entry point (e.g. `index.js`) your first import should be:
 ```js
 import './typedefs';
 ```
 
-## Local declarations on master
+## Local declarations
 
 Run `flow-runtime generate src` to collect referenced globals and modules from `flow-typed` and the directories in `[libs]` and `[include]`. Use paths relative to the nearest `.flowconfig`, or paths beginning with `<PROJECT_ROOT>`. For a dependency with a JavaScript implementation and a separate declaration such as `declare module 'models'`, set `{"declarationModules":["models"]}` on the Babel plugin. Named type imports will read from the registry populated by your generated file. Value imports still load JavaScript.
 
-## Package declarations on master
+## Package declarations
 
 For a named type import from a Node-resolvable package, the CLI looks for a companion such as `index.js.flow` beside the JavaScript entry point. A package that exports a type alias can supply a validator even when the JavaScript was compiled without Flow metadata. Load the generated declarations before using that type. Without those declarations, the plugin falls back to the runtime export. This feature covers named aliases and does not implement every Flow resolution rule.

@@ -6,7 +6,7 @@
     "url": "https://github.com/gajus/flow-runtime.git",
     "directory": "packages/flow-runtime-validators"
   },
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "A collection of common validators for flow-runtime.",
   "main": "flow-runtime-validators.js",
   "author": "Charles Pick <charles@codemix.com>",
@@ -24,6 +24,6 @@
     "prepublishOnly": "npm run build && npm run lint && npm test"
   },
   "devDependencies": {
-    "flow-runtime": "^0.20.0"
+    "flow-runtime": "^0.20.1"
   }
 }
