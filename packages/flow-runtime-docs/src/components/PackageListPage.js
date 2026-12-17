@@ -22,7 +22,7 @@ export default class PackageListPage extends Component<Props, void> {
           <p className="lead">This project is a mono-repo, composed of the following modules:</p>
           <PackageList />
           <br /><br />
-          <p className="lead">You can find us on Github at <a href="https://github.com/codemix/flow-runtime">https://github.com/codemix/flow-runtime</a></p>
+          <p className="lead">You can find us on Github at <a href="https://github.com/gajus/flow-runtime">https://github.com/gajus/flow-runtime</a></p>
         </div>
       </div>
     );

@@ -29,7 +29,7 @@ export default class InstallInstruction extends Component<Props, void> {
         output.push(...packageNames.map(name => `npm install ${name}`));
       }
       if (devPackageNames) {
-        output.push(...devPackageNames.map(name => `npm install --dev ${name}`));
+        output.push(...devPackageNames.map(name => `npm install --save-dev ${name}`));
       }
     }
     return output.join('\n');

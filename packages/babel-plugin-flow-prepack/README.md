@@ -1,6 +1,6 @@
 # Babel Plugin Flow Prepack
 
-A babel plugin which transforms [Flow](https://flowtype.org/) annotations into [prepack](https://prepack.io/) model declarations.
+A babel plugin which transforms [Flow](https://flow.org/) annotations into [prepack](https://prepack.io/) model declarations.
 
 ## What?
 

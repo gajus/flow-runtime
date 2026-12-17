@@ -1,6 +1,6 @@
 # Flow Runtime
 
-A runtime type system for JavaScript with full [Flow](https://flowtype.org/) compatibility.
+A runtime type system for JavaScript in [Flow](https://flow.org/) applications.
 
 
 ## What?
@@ -8,7 +8,7 @@ A runtime type system for JavaScript with full [Flow](https://flowtype.org/) com
 Provides a rich API for defining, inspecting and verifying data types in JavaScript. Any value that can be represented in JS can be represented by `flow-runtime`, including full support for polymorphism and parameterized types.
 
 
-[See the docs for more information](https://codemix.github.io/flow-runtime/#/docs).
+[See the docs for more information](https://gajus.github.io/flow-runtime/#/docs).
 
 ## Usage
 

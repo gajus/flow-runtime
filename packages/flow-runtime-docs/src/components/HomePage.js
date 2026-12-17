@@ -100,7 +100,7 @@ export default class HomePage extends Component {
               <hr />
               <h4>Why do I want this if I already use Flow?</h4>
               <p>
-                We're big advocates for using <a href="https://flowtype.org/" target="_blank">Flow</a> for statically checking JavaScript, it's a fantastic tool and we use it everywhere we can. By design, Flow runs at <em>compile time</em>, and so it can only verify code and data that it can actually see and understand.</p>
+                We're big advocates for using <a href="https://flow.org/" target="_blank">Flow</a> for statically checking JavaScript, it's a fantastic tool and we use it everywhere we can. By design, Flow runs at <em>compile time</em>, and so it can only verify code and data that it can actually see and understand.</p>
               <p>
                 Every time control passes to untyped code (via a call to a library function, for example), Flow has to bail out, and assign the type <code>any</code> to the value, which means that any subsequent checks against this value will silently pass, even if it's completely wrong - it's unsound.
                 When first introducing Flow to an existing codebase this unsoundness can be everywhere. Even if you explicitly annotate the result of every call into untyped code, there's no way for Flow to validate that your assumption is correct.

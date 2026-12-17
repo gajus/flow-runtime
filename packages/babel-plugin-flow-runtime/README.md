@@ -1,8 +1,8 @@
 # Babel Plugin Flow Runtime
 
-A babel plugin which transforms [Flow](https://flowtype.org/) annotations into `Type` instances available at runtime, and optionally checks values against those types.
+A babel plugin which transforms [Flow](https://flow.org/) annotations into `Type` instances available at runtime, and optionally checks values against those types.
 
-Supports all of flow's syntax, aims for full compatibility with flow, found a bug? Please [report it](https://github.com/codemix/flow-runtime/issues).
+The plugin targets Babel 7. Check the [fixtures](./src/__tests__/__fixtures__) for supported syntax and [report compatibility issues](https://github.com/gajus/flow-runtime/issues) with a minimal reproduction.
 
 
 ## What?
@@ -36,10 +36,10 @@ User.assert({id: false, name: 'Bob'}); // throws
 
 ## Installation
 
-This plugin has a runtime dependency on [flow-runtime](https://github.com/codemix/flow-runtime/tree/master/packages/flow-runtime), so make sure you install that along with this package:
+This plugin has a runtime dependency on [flow-runtime](https://github.com/gajus/flow-runtime/tree/master/packages/flow-runtime), so make sure you install that along with this package:
 
 ```sh
-npm install --save-dev babel-plugin-flow-runtime
+npm install --save-dev babel-plugin-flow-runtime @babel/core@7 @babel/preset-flow@7
 npm install --save flow-runtime
 ```
 
@@ -47,6 +47,7 @@ Next, add the following to your babel configuration or `.babelrc`:
 
 ```json
 {
+  "presets": ["@babel/preset-flow"],
   "plugins": [["flow-runtime", {
     "assert": true,
     "annotate": true
@@ -54,11 +55,17 @@ Next, add the following to your babel configuration or `.babelrc`:
 }
 ```
 
+## Behavior on master
+
+These changes are unreleased. `$ReadOnlyArray<T>` validates the elements and preserves array identity. Flow handles write restrictions. Functions with checked return types now validate fallthrough, including async functions declared to return a Promise.
+
 ## Options
 
 The plugin supports the following options:
 
 - `assert` - Boolean, indicates whether types should be asserted at runtime. Defaults to `true` if `process.env.NODE_ENV === 'development'`, otherwise `false`.
+- `warn` reports validation failures and formatting exceptions while returning the input. A custom warning hook can still throw.
+- `optInOnly` limits transformation to files marked with `/* @flow-runtime */`.
 - `annotate` - Boolean, indicates whether object or function values that have type annotations should be decorated with those types at runtime. Defaults to `true`.
 - `libraryName` - String, indicates which runtime to use. Defaults to `flow-runtime`
 - `useRequire` - Boolean, defaults to `false`. When `true`, the generated runtime binding is `const t = require('flow-runtime')` (using `libraryName` when configured), so CommonJS input needs no additional module transform for this binding. The runtime must expose the CommonJS API directly. Existing user-authored imports and exports are not converted; they still need their normal module pipeline. A top-level binding that shadows `require` produces a compile error when a runtime load is needed.

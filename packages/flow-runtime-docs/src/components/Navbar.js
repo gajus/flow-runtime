@@ -23,7 +23,7 @@ export default class Navbar extends Component {
           </nav>
           <ul className="nav navbar-nav float-sm-right hidden-xs-down">
             <li className="nav-item">
-              <a href="https://github.com/codemix/flow-runtime" className="nav-link">
+              <a href="https://github.com/gajus/flow-runtime" className="nav-link">
                 <i className="fab fa-github" />
                 {' '}
                 <span className="hidden-sm-down">flow-runtime on</span>

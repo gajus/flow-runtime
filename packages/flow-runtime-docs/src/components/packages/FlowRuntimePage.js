@@ -33,9 +33,9 @@ export default class FlowRuntimePage extends Component {
         <header className="jumbotron jumbotron-fluid text-xs-center">
           <div className="container">
             <h1>flow-runtime</h1>
-            <p className="lead">A runtime type system for JavaScript with full  <a href="https://flowtype.org/" target="_blank">Flow</a> compatibility.
+            <p className="lead">A runtime type system for JavaScript with full  <a href="https://flow.org/" target="_blank">Flow</a> compatibility.
             </p>
-            <a href="https://github.com/codemix/flow-runtime/tree/master/packages/flow-runtime" className="btn btn-primary">
+            <a href="https://github.com/gajus/flow-runtime/tree/master/packages/flow-runtime" className="btn btn-primary">
               <i className="fab fa-github" />
               {' '}
               flow-runtime on github

@@ -62,7 +62,7 @@ export default class FlowRuntimeCLIPage extends Component {
               <p className="lead">
                 A command line utility for working with flow and flow-runtime.
             </p>
-            <a href="https://github.com/codemix/flow-runtime/tree/master/packages/flow-runtime-cli" className="btn btn-primary">
+            <a href="https://github.com/gajus/flow-runtime/tree/master/packages/flow-runtime-cli" className="btn btn-primary">
               <i className="fab fa-github" />
               {' '}
               flow-runtime-cli on github

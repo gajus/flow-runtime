@@ -1,55 +1,55 @@
 # Flow Runtime
-[![Build Status](https://travis-ci.org/gajus/flow-runtime.svg?branch=master)](https://travis-ci.org/gajus/flow-runtime)
 
-A runtime type system for JavaScript with full [Flow](https://flowtype.org/) compatibility.
+[![CI](https://github.com/gajus/flow-runtime/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/gajus/flow-runtime/actions/workflows/ci.yml)
 
-[See the website for more information](https://gajus.github.io/flow-runtime/).
+Flow Runtime turns [Flow](https://flow.org/) annotations into JavaScript validators. You can also use the runtime directly.
 
----
+```js
+import t from 'flow-runtime';
 
-## Maintenance Status
-
-This project is not very well maintained anymore due to its complexity and maintainers' burnout with Flow in general.
-
-### Statement from @jedwards1211
-
-At the moment I need to keep this working in some production projects that use it for API input validation
-(using the `optInOnly` option instead of blanket runtime validation everywhere).
-
-However, I would like to eventually migrate those projects to either:
-- a library where I declare validators that I can extract value types from.  I created [`typescript-validators`](https://github.com/jcoreio/typescript-validators)
-  for this purpose in TypeScript
-- a very pared-down version of `babel-plugin-flow-runtime` that generates validators where requested from Flow type annotations,
-  but only supports certain types and doesn't automatically inject runtime validation everywhere.
-
-If I had the time I would even migrate my production projects to TypeScript though, so I'm not sure I'll continue to use
-Flow and `flow-runtime` heavily in the long term.
-
-## Contributing
-
-This is a [lerna](https://github.com/lerna/lerna) powered mono-repo, composed of the following projects:
-
-  - [flow-runtime](./packages/flow-runtime): The core runtime type system.
-  - [babel-plugin-flow-runtime](./packages/babel-plugin-flow-runtime): A babel plugin which transforms Flow type annotations into `flow-runtime` invocations.
-  - [flow-runtime-loader](./packages/flow-runtime-loader): A webpack loader for importing Flow declaration files as runtime validators.
-  - [flow-runtime-validators](./packages/flow-runtime-validators): A collection of common validators for use with flow-runtime.
-  - [flow-config-parser](./packages/flow-config-parser): Parses flow configuration files.
-  - [flow-runtime-mobx](./packages/flow-runtime-mobx): Adds mobx support to flow-runtime.
-  - [flow-runtime-docs](./packages/flow-runtime-docs): React powered documentation site.
-
-### Getting started
-
-First clone the repo:
-
-```sh
-git clone https://github.com/gajus/flow-runtime.git
+const User = t.object(t.property('name', t.string()));
+User.assert({name: 'Ada'});
+User.accepts({name: 42}); // false
 ```
 
-And bootstrap the project:
+[Documentation](https://gajus.github.io/flow-runtime/) · [Playground](https://gajus.github.io/flow-runtime/#/try) · [Maintenance and compatibility notes](MAINTENANCE_PLAN.md)
+
+## Maintenance status
+
+The repository has resumed development for existing Flow applications. The Babel plugin supports a subset of Flow syntax. See its [transform fixtures](packages/babel-plugin-flow-runtime/src/__tests__/__fixtures__) for examples. The latest changes on `master` are **unreleased**. The npm packages and hosted documentation may differ from this checkout.
+
+## Packages
+
+| Workspace | Purpose |
+| --- | --- |
+| [flow-runtime](packages/flow-runtime) | Define, inspect and validate types at runtime |
+| [babel-plugin-flow-runtime](packages/babel-plugin-flow-runtime) | Generate validators and optional checks from Flow annotations |
+| [flow-runtime-cli](packages/flow-runtime-cli) | Generate runtime declarations from project and dependency types |
+| [flow-runtime-loader](packages/flow-runtime-loader) | Load Flow declarations in webpack 5 |
+| [flow-config-parser](packages/flow-config-parser) | Read Flow project configuration |
+| [flow-runtime-validators](packages/flow-runtime-validators) | Reusable constraints |
+| [flow-runtime-mobx](packages/flow-runtime-mobx) | MobX 3 integration |
+| [babel-plugin-flow-prepack](packages/babel-plugin-flow-prepack) | Legacy Prepack integration |
+| [flow-runtime-docs](packages/flow-runtime-docs) | Documentation site and interactive compiler |
+
+## Development
+
+Use Node.js 22.14 or newer and npm from the repository root. CI covers Node 22, 24 and 26.
 
 ```sh
-cd flow-runtime
-yarn
-yarn bootstrap
-yarn test
+npm ci
+npm run ci
 ```
+
+The CI script builds the libraries in dependency order, runs lint, workspace and integration tests, and builds the docs. For a shorter development cycle, run `npm run build` once, then use a focused command.
+
+```sh
+npm test -w flow-runtime
+npm test -w babel-plugin-flow-runtime
+npm test -w flow-runtime-loader
+npm start -w flow-runtime-docs
+```
+
+Rebuild changed packages before running the integration tests with `node --test test/*.test.cjs`. Those tests import built package entry points. The local docs server runs on port 3000.
+
+When contributing, link the issue, check for existing PRs and include a regression test. For compiler changes, show the generated JavaScript and test the resulting behavior.

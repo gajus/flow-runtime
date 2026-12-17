@@ -1,8 +1,8 @@
 # flow-runtime-validators
 
-Common validators for use with [flow-runtime](https://codemix.github.io/flow-runtime).
+Common validators for use with [flow-runtime](https://gajus.github.io/flow-runtime).
 
-See the docs at https://codemix.github.io/flow-runtime/#/flow-runtime-validators
+See the docs at https://gajus.github.io/flow-runtime/#/flow-runtime-validators
 
 ## Installation
 

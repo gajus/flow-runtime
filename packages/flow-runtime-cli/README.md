@@ -1,11 +1,11 @@
 # flow-runtime-cli
 
-A command line interface for working with [flow-runtime](https://github.com/codemix/flow-runtime) and [Flow](https://flowtype.org/).
+A command line interface for working with [flow-runtime](https://github.com/gajus/flow-runtime) and [Flow](https://flow.org/).
 
 ## What?
 Discovers imported and global type dependencies in your source code and produces a single file containing the flow-runtime type definitions for those dependencies.
 
-## What?
+## Example
 Let's say you have some code like this:
 
 ```js
@@ -63,7 +63,7 @@ t.declare(
 );
 ```
 
-You can then import this file once, in your entry point, and `flow-runtime` will be able to validates values of this type.
+You can then import this file once, in your entry point, and `flow-runtime` will be able to validate values of this type.
 
 ## Installation
 
@@ -88,3 +88,7 @@ then, in your entry point (e.g. `index.js`) your first import should be:
 ```js
 import './typedefs';
 ```
+
+## Package declarations on master
+
+For a named type import from a Node-resolvable package, the CLI looks for a companion such as `index.js.flow` beside the JavaScript entry point. A package that exports a type alias can supply a validator even when the JavaScript was compiled without Flow metadata. Load the generated declarations before using that type. Without those declarations, the plugin falls back to the runtime export. This feature covers named aliases and does not implement every Flow resolution rule.
