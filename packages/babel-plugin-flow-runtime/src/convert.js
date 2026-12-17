@@ -159,6 +159,13 @@ function qualifiedToMemberExpression (context: ConversionContext, path: NodePath
     isType = true;
   }
 
+  // Babel hoists var bindings out of conditionals even when the conversion
+  // context only saw declarations in the nested block.
+  const binding = path.scope.getBinding(first.name);
+  if (!entity && binding && binding.kind === 'var') {
+    isDirectlyReferenceable = true;
+    isType = false;
+  }
   if (!isDirectlyReferenceable) {
 
     const args = [
@@ -166,7 +173,7 @@ function qualifiedToMemberExpression (context: ConversionContext, path: NodePath
       t.stringLiteral(second.name),
     ];
     for (let i = 1; i < stack.length; i++) {
-      args.push(t.stringLiteral(stack[i]));
+      args.push(t.stringLiteral(stack[i].name));
     }
 
     return context.call('get', ...args);
@@ -177,7 +184,7 @@ function qualifiedToMemberExpression (context: ConversionContext, path: NodePath
       t.stringLiteral(second.name),
     ];
     for (let i = 1; i < stack.length; i++) {
-      args.push(t.stringLiteral(stack[i]));
+      args.push(t.stringLiteral(stack[i].name));
     }
 
     return context.call('get', ...args);
@@ -249,16 +256,7 @@ converters.DeclareVariable = (context: ConversionContext, path: NodePath): Node 
 
 
 converters.DeclareTypeAlias = (context: ConversionContext, path: NodePath): Node => {
-  const id = path.get('id');
-  const right = path.get('right');
-  return context.call(
-    'declare',
-    context.call(
-      'type',
-      t.stringLiteral(id.node.name),
-      convert(context, right)
-    )
-  );
+  return context.call('declare', convertAlias(context, path));
 };
 
 
@@ -358,6 +356,10 @@ converters.InterfaceExtends = (context: ConversionContext, path: NodePath): Node
   let subject;
   if (id.isQualifiedTypeIdentifier()) {
     subject = qualifiedToMemberExpression(context, id);
+    if (t.isCallExpression(subject)) {
+      const params = getTypeParameters(path).map(item => convert(context, item));
+      return context.call(method, subject, ...params);
+    }
     const outer = getMemberExpressionObject(subject);
     name = outer.name;
   }
@@ -427,10 +429,17 @@ converters.DeclareClass = (context: ConversionContext, path: NodePath): Node => 
   }
 };
 
-converters.TypeAlias = (context: ConversionContext, path: NodePath): Node => {
+converters.OpaqueType = converters.TypeAlias = (context: ConversionContext, path: NodePath): Node => {
+  return t.variableDeclaration('const', [
+    t.variableDeclarator(t.identifier(path.node.id.name), convertAlias(context, path))
+  ]);
+};
+
+function convertAlias (context, path) {
   const name = path.node.id.name;
   const typeParameters = getTypeParameters(path);
-  let body = convert(context, path.get('right'));
+  const definition = path.get(path.isOpaqueType() ? 'impltype' : 'right');
+  let body = convert(context, definition);
   if (typeParameters.length > 0) {
     body = t.arrowFunctionExpression(
       [t.identifier(name)],
@@ -440,7 +449,7 @@ converters.TypeAlias = (context: ConversionContext, path: NodePath): Node => {
       ])
     );
   }
-  else if (annotationReferencesId(path.get('right'), path.node.id.name)) {
+  else if (annotationReferencesId(definition, path.node.id.name)) {
     // This type alias references itself, we need to wrap it in an arrow
     body = t.arrowFunctionExpression(
       [t.identifier(name)],
@@ -449,17 +458,8 @@ converters.TypeAlias = (context: ConversionContext, path: NodePath): Node => {
       ])
     );
   }
-  return t.variableDeclaration('const', [
-    t.variableDeclarator(
-      t.identifier(name),
-      context.call(
-        'type',
-        t.stringLiteral(name),
-        body
-      )
-    )
-  ]);
-};
+  return context.call('type', t.stringLiteral(name), body);
+}
 
 converters.TypeofTypeAnnotation = (context: ConversionContext, path: NodePath): Node => {
   const value = annotationToValue(context, path.get('argument'));
@@ -469,6 +469,24 @@ converters.TypeofTypeAnnotation = (context: ConversionContext, path: NodePath): 
   }
   else if (value.type === 'Identifier') {
     const {name} = value;
+    // Preserve declared literal members of enum-style constant objects.
+    // Ordinary object inference deliberately widens mutable values.
+    const binding = path.scope.getBinding(name);
+    if (binding && binding.constant && binding.path.isVariableDeclarator()) {
+      const init = binding.path.get('init');
+      if (init.isObjectExpression() && init.node.properties.length) {
+        const fields = [];
+        for (const prop of init.get('properties')) {
+          if (!prop.isObjectProperty() || prop.node.computed || !prop.get('value').isIdentifier()) break;
+          const source = context.getEntity(prop.node.value.name, prop);
+          const literal = source && source.literal;
+          if (!literal) break;
+          fields.push(context.call('property', t.stringLiteral(String(getPropertyName(prop))),
+            context.call('literal', t.valueToNode(literal.value))));
+        }
+        if (fields.length === init.node.properties.length) return context.call('object', ...fields);
+      }
+    }
     const entity = context.getEntity(name, path);
     if (entity) {
       return context.call("typeOf", value);
@@ -577,10 +595,24 @@ converters.ThisTypeAnnotation = (context: ConversionContext, path: NodePath): No
 
 converters.GenericTypeAnnotation = (context: ConversionContext, path: NodePath): Node => {
   const id = path.get('id');
+  if (id.isQualifiedTypeIdentifier()) {
+    const names = [];
+    let part = id.node;
+    while (t.isQualifiedTypeIdentifier(part)) {
+      names.unshift(part.id.name);
+      part = part.qualification;
+    }
+    names.unshift(part.name);
+    if (context.shouldSuppressTypeName(names.join('.'))) return context.call('any');
+  }
   let name;
   let subject;
   if (id.isQualifiedTypeIdentifier()) {
     subject = qualifiedToMemberExpression(context, id);
+    if (t.isCallExpression(subject)) {
+      const params = getTypeParameters(path).map(item => convert(context, item));
+      return params.length ? context.call('ref', subject, ...params) : subject;
+    }
     const outer = getMemberExpressionObject(subject);
     name = outer.name;
   }
@@ -597,6 +629,9 @@ converters.GenericTypeAnnotation = (context: ConversionContext, path: NodePath):
   const typeParameters = getTypeParameters(path).map(item => convert(context, item));
   const entity = context.getEntity(name, path);
 
+  if (!entity && id.isQualifiedTypeIdentifier()) {
+    return context.call('ref', subject, ...typeParameters);
+  }
   if (!entity) {
     if (name === "Array") {
       return context.call("array", ...typeParameters);
@@ -717,6 +752,8 @@ converters.ObjectTypeAnnotation = (context: ConversionContext, path: NodePath): 
     ([properties, seen, seenStatic], property) => {
       if (property.type === 'ObjectTypeSpreadProperty' || property.node.computed) {
         properties.push(property);
+        seen.clear();
+        seenStatic.clear();
       }
       else if (property.node.static) {
         const propertyName = getPropertyName(property);
@@ -766,14 +803,23 @@ converters.ObjectTypeAnnotation = (context: ConversionContext, path: NodePath): 
     ...properties,
     ...path.get('indexers')
   ];
+  if (properties.some(item => item.isObjectTypeSpreadProperty())) {
+    const parts = [];
+    let fields = [];
+    for (const item of body) {
+      if (item.isObjectTypeSpreadProperty()) {
+        if (fields.length) parts.push(context.call('object', ...fields));
+        fields = [];
+        parts.push(convert(context, item.get('argument')));
+      }
+      else {
+        fields.push(convert(context, item));
+      }
+    }
+    if (fields.length) parts.push(context.call('object', ...fields));
+    return context.call(path.node.exact ? 'exactSpread' : 'spread', ...parts);
+  }
   return context.call(path.node.exact ? 'exactObject' : 'object', ...body.map(item => convert(context, item)));
-};
-
-converters.ObjectTypeSpreadProperty = (context: ConversionContext, path: NodePath): Node => {
-  const arg = convert(context, path.get('argument'));
-  return t.spreadElement(
-    t.memberExpression(arg, t.identifier('properties'))
-  );
 };
 
 converters.ObjectTypeCallProperty = (context: ConversionContext, path: NodePath): Node => {
@@ -1062,6 +1108,10 @@ converters.Class = (context: ConversionContext, path: NodePath): Node => {
     }
   }
 
+  if (path.has('implements')) {
+    invocations.push(context.call('implements', ...path.get('implements').map(item => convert(context, item))));
+  }
+
   const body = path.get('body');
 
   for (const child of body.get('body')) {
@@ -1170,6 +1220,10 @@ converters.ClassImplements = (context: ConversionContext, path: NodePath): Node 
   let subject;
   if (id.isQualifiedTypeIdentifier()) {
     subject = qualifiedToMemberExpression(context, id);
+    if (t.isCallExpression(subject)) {
+      const params = getTypeParameters(path).map(item => convert(context, item));
+      return params.length ? context.call('ref', subject, ...params) : subject;
+    }
     const outer = getMemberExpressionObject(subject);
     name = outer.name;
   }

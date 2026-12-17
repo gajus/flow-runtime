@@ -1,5 +1,6 @@
 
 import Type from './Type';
+import type TypeAlias from './TypeAlias';
 import compareTypes from '../compareTypes';
 import type {TypeConstraint} from './';
 import type Validation, {ErrorTuple, IdentifierPath} from '../Validation';
@@ -13,6 +14,7 @@ export default class PartialType<X, T> extends Type {
   typeName: string = 'PartialType';
   name: string;
   type: Type<T>;
+  alias: ? TypeAlias<T>;
   typeParameters: TypeParameter<X>[] = [];
   constraints: ? TypeConstraint[];
 
@@ -26,6 +28,7 @@ export default class PartialType<X, T> extends Type {
   }
 
   apply (...typeInstances: Type<X>[]): TypeParameterApplication<X, T> {
+    if (this.alias && typeInstances.length) return this.alias.apply(...typeInstances);
     const target = new TypeParameterApplication(this.context);
     target.parent = this;
     target.typeInstances = typeInstances;

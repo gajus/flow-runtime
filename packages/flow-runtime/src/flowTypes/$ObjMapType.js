@@ -8,6 +8,10 @@ import compareTypes from '../compareTypes';
 import invariant from '../invariant';
 
 import ObjectTypeProperty from '../types/ObjectTypeProperty';
+import TypeParameter from '../types/TypeParameter';
+import IntersectionType from '../types/IntersectionType';
+import UnionType from '../types/UnionType';
+import EmptyType from '../types/EmptyType';
 import FunctionType from '../types/FunctionType';
 
 
@@ -24,7 +28,7 @@ export default class $ObjMapType<O: {}, M: Mapper> extends Type<$ObjMap<O, M>> {
   mapper: Type<M>;
 
   *errors (validation: Validation<any>, path: IdentifierPath, input: any): Generator<ErrorTuple, void, void> {
-    let {object, mapper, context} = this;
+    const {object, mapper} = this;
     const target = object.unwrap();
     invariant(target instanceof ObjectType, 'Target must be an object type.');
 
@@ -34,10 +38,7 @@ export default class $ObjMapType<O: {}, M: Mapper> extends Type<$ObjMap<O, M>> {
     }
 
     for (const prop: ObjectTypeProperty<*, *> of target.properties) {
-      const applied = mapper.unwrap();
-      invariant(applied instanceof FunctionType, 'Mapper must be a function type.');
-
-      const returnType = applied.invoke(context.literal(prop.key));
+      const returnType = mapProperty(mapper, prop);
 
       const value = input[prop.key];
       yield* returnType.errors(validation, path.concat(prop.key), value);
@@ -45,7 +46,7 @@ export default class $ObjMapType<O: {}, M: Mapper> extends Type<$ObjMap<O, M>> {
   }
 
   accepts (input: any): boolean {
-    let {object, mapper, context} = this;
+    const {object, mapper} = this;
     const target = object.unwrap();
     invariant(target instanceof ObjectType, 'Target must be an object type.');
 
@@ -54,10 +55,7 @@ export default class $ObjMapType<O: {}, M: Mapper> extends Type<$ObjMap<O, M>> {
     }
 
     for (const prop: ObjectTypeProperty<*, *> of target.properties) {
-      const applied = mapper.unwrap();
-      invariant(applied instanceof FunctionType, 'Mapper must be a function type.');
-
-      const returnType = applied.invoke(context.literal(prop.key));
+      const returnType = mapProperty(mapper, prop);
 
       const value = input[prop.key];
       if (!returnType.accepts(value)) {
@@ -73,19 +71,17 @@ export default class $ObjMapType<O: {}, M: Mapper> extends Type<$ObjMap<O, M>> {
 
   unwrap (): Type<$ObjMap<O, M>> {
 
-    let {object, mapper, context} = this;
+    const {object, mapper} = this;
     const target = object.unwrap();
     invariant(target instanceof ObjectType, 'Target must be an object type.');
 
+    const {context} = this;
     const args = [];
 
     for (const prop: ObjectTypeProperty<*, *> of target.properties) {
-      const applied = mapper.unwrap();
-      invariant(applied instanceof FunctionType, 'Mapper must be a function type.');
-
       args.push(context.property(
         prop.key,
-        applied.invoke(context.literal(prop.key))
+        mapProperty(mapper, prop)
       ));
     }
 
@@ -103,4 +99,38 @@ export default class $ObjMapType<O: {}, M: Mapper> extends Type<$ObjMap<O, M>> {
       mapper: this.mapper
     };
   }
+}
+
+function mapProperty (mapper, prop) {
+  // Preserve the existing single-function API, which maps property keys.
+  if (!(mapper instanceof IntersectionType || mapper instanceof UnionType)) {
+    const fn = mapper.unwrap();
+    invariant(fn instanceof FunctionType, 'Mapper must be a function type.');
+    return fn.invoke(mapper.context.literal(prop.key));
+  }
+  return mapValue(mapper, prop.value);
+}
+
+// An intersection describes overloads. Try them in declaration order.
+// A union keeps every applicable result. Each generic call gets fresh parameters.
+function mapValue (mapper, value) {
+  const {context} = mapper;
+  if (mapper instanceof IntersectionType || mapper instanceof UnionType) {
+    const results = [];
+    for (const variant of mapper.types) {
+      const result = mapValue(variant, value);
+      if (result instanceof EmptyType) continue;
+      if (mapper instanceof IntersectionType) return result;
+      results.push(result);
+    }
+    return results.length ? context.union(...results) : context.empty();
+  }
+  const fn = mapper.unwrap();
+  invariant(fn instanceof FunctionType, 'Mapper must be a function type.');
+  const result = fn.invoke(value);
+  const param = fn.params[0] && fn.params[0].type;
+  if (!(result instanceof EmptyType) && param instanceof TypeParameter) {
+    param.recorded = value;
+  }
+  return result;
 }

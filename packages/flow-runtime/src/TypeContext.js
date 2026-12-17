@@ -63,6 +63,7 @@ import {
   ThisType,
   TupleType,
   IntersectionType,
+  UnionType,
   VoidType,
   RefinementType
 } from './types';
@@ -75,7 +76,8 @@ import {
   ModuleExportsDeclaration,
   ClassDeclaration,
   ParameterizedClassDeclaration,
-  ExtendsDeclaration
+  ExtendsDeclaration,
+  ImplementsDeclaration
 } from './declarations';
 
 import {
@@ -202,6 +204,10 @@ export default class TypeContext {
 
   makeTypeError <T> (validation: Validation<T>): ? TypeError {
     return makeTypeError(validation);
+  }
+
+  makeWarningMessage <T> (validation: Validation<T>): ?string {
+    return makeWarningMessage(validation);
   }
 
   createContext (): TypeContext {
@@ -698,6 +704,9 @@ export default class TypeContext {
         invariant(!body, 'Class body must only be declared once.');
         body = item;
       }
+      else if (item instanceof ImplementsDeclaration) {
+        target.interfaces.push(...item.interfaces);
+      }
       else if (item instanceof ExtendsDeclaration) {
         invariant(!target.superClass, 'Classes can only have one super class.');
         target.superClass = item;
@@ -719,6 +728,10 @@ export default class TypeContext {
     }
     target.body = body;
     return target;
+  }
+
+  implements (...interfaces: Type<any>[]): ImplementsDeclaration {
+    return new ImplementsDeclaration(interfaces);
   }
 
   extends <T, P> (subject: string | ApplicableType<T> | Function, ...typeInstances: Type<P>[]): ExtendsDeclaration<T> {
@@ -885,10 +898,24 @@ export default class TypeContext {
     return prop;
   }
 
-  spread <T> (...types: Type<T>[]): ObjectType<T> {
+  exactSpread <T> (...types: Type<T>[]): Type<T> {
+    const result = this.spread(...types);
+    for (const branch of result instanceof UnionType ? result.types : [result]) {
+      branch.exact = true;
+    }
+    return result;
+  }
+
+  spread <T> (...types: Type<T>[]): Type<T> {
     const target = new ObjectType(this);
     for (let i = 0; i < types.length; i++) {
       const type = types[i].unwrap();
+      // Keep discriminated unions intact and apply later overrides to every branch.
+      if (type instanceof UnionType) {
+        return this.union(...type.types.map(branch =>
+          this.spread(target, branch, ...types.slice(i + 1))
+        ));
+      }
       if (Array.isArray(type.callProperties)) {
         target.callProperties.push(...type.callProperties);
       }
@@ -1030,7 +1057,7 @@ export default class TypeContext {
     let message;
     try {
       const validation = this.validate(type, input, prefix, path);
-      message = makeWarningMessage(validation);
+      message = this.makeWarningMessage(validation);
     }
     catch (error) {
       message = 'Warning: Validation could not be completed.';

@@ -18,6 +18,7 @@ export default class ClassDeclaration<O: {}> extends Declaration {
 
   name: string;
   superClass: ? Type<any>;
+  interfaces: Type<any>[] = [];
   body: ObjectType<O>;
 
   shapeID: Symbol = Symbol();
@@ -32,27 +33,11 @@ export default class ClassDeclaration<O: {}> extends Declaration {
     if (superProps == null) {
       return bodyProps;
     }
-    const seen = {};
-    const seenStatic = {};
-    const props = [];
-    for (let i = 0; i < superProps.length; i++) {
-      const prop = superProps[i];
-      props.push(prop);
-      if (prop.static) {
-        seenStatic[prop.key] = i;
-      }
-      else {
-        seen[prop.key] = i;
-      }
-    }
-    for (let i = 0; i < bodyProps.length; i++) {
-      const prop = bodyProps[i];
-      if (seen[prop.key]) {
-        props[i] = prop;
-      }
-      else {
-        props.push(prop);
-      }
+    const props = superProps.slice();
+    for (const prop of bodyProps) {
+      const index = props.findIndex(item => item.key === prop.key && item.static === prop.static);
+      if (index === -1) props.push(prop);
+      else props[index] = prop;
     }
     return props;
   }

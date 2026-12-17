@@ -32,8 +32,12 @@ export default class ConversionContext {
   useRequire: boolean = false;
   shouldImport: boolean = true;
   shouldAssert: boolean = true;
+  assertOnBarePragma: boolean = true;
   shouldWarn: boolean = false;
   shouldAnnotate: boolean = true;
+  propTypes: ?boolean;
+  declarationModules: Set<string> = new Set();
+  typeImports: Map<string, NodePath> = new Map();
   optInOnly: boolean = false;
   isAnnotating: boolean = false;
   suppressCommentPatterns: RegExp[] = [/\$FlowFixMe/];

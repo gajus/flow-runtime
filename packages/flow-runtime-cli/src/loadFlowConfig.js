@@ -12,7 +12,9 @@ export default async function loadFlowConfig (startDir: string = process.cwd()) 
       const stat = await fs.statAsync(filename);
       if (!stat.isDirectory()) {
         const content = await fs.readFileAsync(filename, 'utf8');
-        return parseFlowConfig(content);
+        const config = parseFlowConfig(content, dirname);
+        config.projectRoot = dirname;
+        return config;
       }
     }
     catch (e) {

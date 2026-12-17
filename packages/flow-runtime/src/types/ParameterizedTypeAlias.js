@@ -107,6 +107,8 @@ function getPartial <T> (parent: ParameterizedTypeAlias<T>, ...typeInstances: Ty
   const {typeCreator, context, name} = parent;
   const partial = new PartialType(context);
   partial.name = name;
+  // A recursive reference with new arguments must instantiate a fresh alias.
+  partial.alias = parent;
   partial.type = typeCreator(partial);
   partial.constraints = parent.constraints;
 
@@ -115,6 +117,9 @@ function getPartial <T> (parent: ParameterizedTypeAlias<T>, ...typeInstances: Ty
   for (let i = 0; i < limit; i++) {
     const typeParameter = typeParameters[i];
     const typeInstance = typeInstances[i];
+    // An explicitly supplied argument stays fixed, even if its first value
+    // represents only one branch of a union.
+    typeParameter.explicit = true;
     if (typeParameter.bound && typeParameter.bound !== typeInstance) {
       // if the type parameter is already bound we need to
       // create an intersection type with this one.

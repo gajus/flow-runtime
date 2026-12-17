@@ -27,6 +27,10 @@ export default class ParameterizedClassDeclaration<X, O: Object> extends Declara
     return getPartial(this).type.body;
   }
 
+  get interfaces (): Type<any>[] {
+    return getPartial(this).type.interfaces;
+  }
+
   get properties(): Property<*, *>[] {
     return getPartial(this).type.properties;
   }

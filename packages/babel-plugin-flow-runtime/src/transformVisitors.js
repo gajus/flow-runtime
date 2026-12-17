@@ -41,6 +41,7 @@ export default function transformVisitors (context: ConversionContext): Object {
         const filename = path.hub && path.hub.file && path.hub.file.opts.filename;
         let hasCompanion;
         const declarations = [];
+        const registered = [];
 
         for (const specifier of path.get('specifiers')) {
           if (!isImportType && specifier.node.importKind !== 'type') {
@@ -49,6 +50,19 @@ export default function transformVisitors (context: ConversionContext): Object {
           const local = specifier.get('local');
           const {name} = local.node;
           let resolveType;
+          if (specifier.isImportSpecifier() && context.declarationModules.has(source)) {
+            // flow-typed modules do not necessarily ship a value export.
+            const imported = specifier.node.imported;
+            const module = context.call('import', t.stringLiteral(source));
+            const lookup = t.callExpression(t.memberExpression(module, t.identifier('get')), [
+              t.stringLiteral(imported.name || imported.value)
+            ]);
+            declarations.push(t.variableDeclaration('const', [
+              t.variableDeclarator(t.identifier(name), context.call('tdz', t.arrowFunctionExpression([], lookup)))
+            ]));
+            registered.push(specifier);
+            continue;
+          }
           if (specifier.isImportSpecifier()) {
             if (hasCompanion === undefined) {
               hasCompanion = Boolean(findPackageDefinition(filename, source));
@@ -68,6 +82,7 @@ export default function transformVisitors (context: ConversionContext): Object {
           }
           const replacement = path.scope.generateUidIdentifier(name);
           local.node.name = replacement.name;
+          context.typeImports.set(name, specifier);
           declarations.push(t.variableDeclaration('const', [
             t.variableDeclarator(
               t.identifier(name),
@@ -87,6 +102,11 @@ export default function transformVisitors (context: ConversionContext): Object {
 
           for (let i = declarations.length - 1; i >= 0; i--) {
             target.insertAfter(declarations[i]);
+          }
+          for (const specifier of registered) specifier.remove();
+          if (registered.length && !path.node.specifiers.length) {
+            if (target === path) context.lastImportDeclaration = null;
+            path.remove();
           }
         }
       },
@@ -128,7 +148,7 @@ export default function transformVisitors (context: ConversionContext): Object {
         path.node.exportKind = 'value';
       }
     },
-    TypeAlias (path: NodePath) {
+    'TypeAlias|OpaqueType' (path: NodePath) {
       if (context.shouldSuppressPath(path)) {
         path.skip();
         return;
@@ -647,7 +667,7 @@ export default function transformVisitors (context: ConversionContext): Object {
         path.skip();
         return;
       }
-      else if (!shouldCheck) {
+      else if (!shouldCheck && !context.propTypes) {
         return;
       }
 
@@ -655,7 +675,7 @@ export default function transformVisitors (context: ConversionContext): Object {
 
       const typeParametersSymbolUid = context.getClassData(path, 'typeParametersSymbolUid');
 
-      if (typeParametersSymbolUid) {
+      if (shouldCheck && typeParametersSymbolUid) {
         path.getStatementParent().insertBefore(
           t.variableDeclaration('const', [
             t.VariableDeclarator(
@@ -693,7 +713,7 @@ export default function transformVisitors (context: ConversionContext): Object {
           ;
 
       const hasSuperTypeParameters = superTypeParameters.length > 0;
-      if (path.has('superClass') && isReactComponentClass(path.get('superClass'))) {
+      if (context.propTypes !== false && path.has('superClass') && isReactComponentClass(path.get('superClass'))) {
         const annotation = hasSuperTypeParameters
                          ? superTypeParameters[0]
                          : getClassPropertyAnnotation(path, 'props')

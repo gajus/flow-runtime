@@ -61,17 +61,25 @@ function resolveType <T> (receiver: any, typeSource: TypeSource<T>): Type<T> {
 }
 
 function propertyToAccessor <O: {}, T> (typeSource: TypeSource<T>, input: O, propertyName: string, descriptor: ValueDescriptor<T>, shouldAssert: boolean): AccessorDescriptor<T> {
-  const safeName = makePropertyName(propertyName);
+  const safeName = Symbol(makePropertyName(propertyName));
   const className = getClassName(input);
   const {initializer, writable, ...config} = descriptor;
 
   const propertyPath = [className, propertyName];
 
-  return {
+  function store (receiver, value) {
+    Object.defineProperty(receiver, safeName, {writable: true, configurable: true, value});
+    // Keep validation on later writes while exposing the field to keys, spread and clone.
+    if (receiver !== input && !Object.prototype.hasOwnProperty.call(receiver, propertyName)) {
+      Object.defineProperty(receiver, propertyName, accessor);
+    }
+  }
+
+  const accessor = {
     ...config,
     type: 'accessor',
     get (): ? T {
-      if (safeName in this) {
+      if (Object.prototype.hasOwnProperty.call(this, safeName)) {
         return (this: any)[safeName];
       }
       else if (initializer) {
@@ -79,17 +87,11 @@ function propertyToAccessor <O: {}, T> (typeSource: TypeSource<T>, input: O, pro
         const value = initializer.call(this);
         const context = type.context;
         context.check(type, value, 'Default value for property', propertyPath);
-        Object.defineProperty(this, safeName, {
-          writable: true,
-          value: value
-        });
+        store(this, value);
         return value;
       }
       else {
-        Object.defineProperty(this, safeName, {
-          writable: true,
-          value: undefined
-        });
+        store(this, undefined);
       }
     },
     set (value: T): void {
@@ -101,17 +103,15 @@ function propertyToAccessor <O: {}, T> (typeSource: TypeSource<T>, input: O, pro
       else {
         context.warn(type, value, 'Property', propertyPath);
       }
-      if (safeName in this) {
+      if (Object.prototype.hasOwnProperty.call(this, safeName)) {
         this[safeName] = value;
       }
       else {
-        Object.defineProperty(this, safeName, {
-          writable: true,
-          value: value
-        });
+        store(this, value);
       }
     }
   };
+  return accessor;
 }
 
 function augmentExistingAccessors <O: {}, T> (typeSource: TypeSource<T>, input: O, propertyName: string, descriptor: AccessorDescriptor<T>, shouldAssert: boolean) {

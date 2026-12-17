@@ -64,6 +64,7 @@ export const annotated = `
 
   @t.annotate(t.class(
     "Point",
+    t.implements(t.ref(XPoint, t.number()), t.ref(YPoint, t.number())),
     t.property("x", t.number()),
     t.property("y", t.number())
   ))
@@ -92,6 +93,7 @@ export const combined = `
 
   @t.annotate(t.class(
     "Point",
+    t.implements(t.ref(XPoint, t.number()), t.ref(YPoint, t.number())),
     t.property("x", t.number()),
     t.property("y", t.number())
   ))

@@ -30,11 +30,12 @@ export default async function generateDefinitions (searchPaths: string[]) {
 
 export function getDefinitionFolders (config: ? FlowConfig): string[] {
   const dirnames = [path.resolve(__dirname, '..', 'flow-builtins')];
+  const root = config && config.projectRoot || process.cwd();
+  dirnames.push(path.resolve(root, 'flow-typed'));
   if (config) {
-    dirnames.push(...config.get('include'), ...config.get('libs'));
-  }
-  if (dirnames.length === 1) {
-    dirnames.push('./flow-typed');
+    for (const folder of [...config.get('include'), ...config.get('libs'), ...config.get('lib')]) {
+      dirnames.push(path.resolve(root, folder.replace(/<PROJECT_ROOT>/g, root)));
+    }
   }
   return dirnames.filter(existsSync);
 }

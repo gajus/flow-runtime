@@ -13,12 +13,16 @@ export type Options = {
   decorate?: boolean;
   libraryName?: string,
   useRequire?: boolean;
+  propTypes?: boolean;
+  declarationModules?: string[];
   optInOnly?: boolean;
 };
 
 export default function createConversionContext (options: Options): ConversionContext {
 
   const context = new ConversionContext();
+  context.propTypes = options.propTypes;
+  context.declarationModules = new Set(options.declarationModules || []);
   context.useRequire = options.useRequire === true;
 
   if (options.libraryName) {
@@ -33,6 +37,7 @@ export default function createConversionContext (options: Options): ConversionCo
                        ;
 
   context.shouldWarn = options.warn ? true : false;
+  context.assertOnBarePragma = options.assert === undefined && !context.shouldWarn;
 
   if ('decorate' in options) {
     console.warn('Warning: "decorate" option for babel-plugin-flow-runtime is now called "annotate", support for "decorate" will be removed in a future version.');

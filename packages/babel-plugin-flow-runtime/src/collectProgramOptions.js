@@ -29,6 +29,7 @@ export default function collectProgramOptions (context: ConversionContext, node:
 
   if (options.assert) {
     context.shouldAssert = true;
+    context.shouldWarn = false;
   }
   if (options.warn) {
     context.shouldWarn = true;
@@ -50,11 +51,8 @@ function collectOptionsFromPragma (context: ConversionContext, node: Node): ? Op
         const raw = ((matches[1] && matches[1].trim()) || '');
         const keys = raw.split(/[\s,]+/g);
         if (!raw || keys.length === 0) {
-          // we have a comment but no options, this is strict by default.
-          return {
-            assert: true,
-            annotate: true
-          };
+          // Retain strict mode by default, respecting explicit plugin settings.
+          return {assert: context.assertOnBarePragma};
         }
         else {
           const options = {};
@@ -67,6 +65,10 @@ function collectOptionsFromPragma (context: ConversionContext, node: Node): ? Op
     }
   }
   if (t.isProgram(node)) {
+    for (const directive of node.directives || []) {
+      const options = collectOptionsFromPragma(context, directive);
+      if (options) return options;
+    }
     const {body} = node;
     if (body.length > 0) {
       return collectOptionsFromPragma(context, body[0]);

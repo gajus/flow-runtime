@@ -19,6 +19,13 @@ import type {
 } from '../types';
 
 
+export class ImplementsDeclaration {
+  interfaces: Type<any>[];
+  constructor (interfaces: Type<any>[]) {
+    this.interfaces = interfaces;
+  }
+}
+
 export type ClassBodyCreator <X, O> = (
   partial: PartialType<Class<O>>
 ) => Array<ValidClassBody<X, O>>;
@@ -28,6 +35,7 @@ export type ValidClassBody<X, O: Object>
   | ObjectType<O>
   | ObjectTypeProperty<$Keys<O>, $ObjMap<O, <K>(k: Type<K>) => X | K>>
   | ObjectPropertyDict<O>
+  | ImplementsDeclaration
   | ExtendsDeclaration<Object>
   ;
 

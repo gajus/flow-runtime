@@ -35,12 +35,14 @@ export default function attachImport (context: ConversionContext, program: NodeP
       continue;
     }
 
-    item.insertBefore(importDeclaration);
+    const [inserted] = item.insertBefore(importDeclaration);
+    if (context.useRequire) context.lastImportDeclaration = inserted;
     return;
   }
 
   if (last) {
-    last.insertAfter(importDeclaration);
+    const [inserted] = last.insertAfter(importDeclaration);
+    if (context.useRequire) context.lastImportDeclaration = inserted;
   }
   else {
     program.get('body').unshiftContainer('body', importDeclaration);

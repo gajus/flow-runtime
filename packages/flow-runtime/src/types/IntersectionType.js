@@ -109,9 +109,9 @@ export default class IntersectionType<T: {}> extends Type {
     const {types, context} = this;
     for (let i = 0; i < types.length; i++) {
       const type = types[i].unwrap();
-      invariant(type instanceof ObjectType, 'Can only intersect object types');
-      callProperties.push(...type.callProperties);
-      indexers.push(...type.indexers);
+      invariant(type instanceof ObjectType || type.typeName === 'ClassDeclaration', 'Can only intersect object types');
+      callProperties.push(...(type.callProperties || []));
+      indexers.push(...(type.indexers || []));
       mergeProperties(properties, type.properties);
     }
     return (context: any).object(
@@ -135,7 +135,7 @@ export default class IntersectionType<T: {}> extends Type {
 
 function getPropertyIndex <K: string | number, V> (name: K, properties: ObjectTypeProperty<*, V>[]): number {
   for (let i = 0; i < properties.length; i++) {
-    if (properties[i].name === name) {
+    if (properties[i].key === name) {
       return i;
     }
   }

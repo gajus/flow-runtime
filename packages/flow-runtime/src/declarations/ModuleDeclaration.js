@@ -68,6 +68,10 @@ export default class ModuleDeclaration extends Declaration {
     else {
       const declaration = this.declarations[name];
       if (declaration) {
+        // Preserve type arguments until a consumer applies the alias.
+        if (declaration.typeAlias && declaration.typeAlias.typeName === 'ParameterizedTypeAlias') {
+          return declaration.typeAlias;
+        }
         return declaration.unwrap();
       }
     }

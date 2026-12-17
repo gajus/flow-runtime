@@ -48,7 +48,7 @@ export default function firstPassVisitors (context: ConversionContext): Object {
         context.libraryId = path.scope.generateUid(context.libraryId);
       }
     },
-    TypeAlias (path: NodePath) {
+    'TypeAlias|OpaqueType' (path: NodePath) {
       context.defineTypeAlias(path.node.id.name, path);
     },
     InterfaceDeclaration (path: NodePath) {
@@ -102,8 +102,14 @@ export default function firstPassVisitors (context: ConversionContext): Object {
     },
     VariableDeclarator (path: NodePath) {
       for (const id of findIdentifiers(path.get('id'))) {
-        const {name} = id.node;
-        context.defineValue(name, path);
+        const entity = context.defineValue(id.node.name, path);
+        if (path.parent.kind === 'const' && id.has('typeAnnotation')) {
+          const literal = id.node.typeAnnotation.typeAnnotation;
+          if (t.isStringLiteralTypeAnnotation(literal) || t.isNumberLiteralTypeAnnotation(literal)
+              || t.isBooleanLiteralTypeAnnotation(literal)) {
+            entity.literal = literal;
+          }
+        }
       }
     },
     Function (path: NodePath) {

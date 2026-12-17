@@ -13,6 +13,7 @@ export type EntityType
 
 export default class Entity {
   path: ? NodePath;
+  literal: ? Node;
   name: string;
   type: EntityType = 'Value';
 

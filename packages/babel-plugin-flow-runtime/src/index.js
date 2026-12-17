@@ -25,6 +25,10 @@ export default function babelPluginFlowRuntime () {
         if (!collectProgramOptions(context, path.node)) {
           return;
         }
+        // Flow-only imports and exports may have been parsed as a script.
+        if (state.file.opts.sourceType === 'unambiguous' && !context.useRequire) {
+          path.node.sourceType = 'module';
+        }
         path.traverse(firstPassVisitors(context));
         if (context.shouldImport) {
           // We need to do this here because the Program visitor
@@ -42,6 +46,9 @@ export default function babelPluginFlowRuntime () {
         }
         path.traverse(preTransformVisitors(context));
         path.traverse(transformVisitors(context));
+        if (context.typeImports.size && !context.shouldAssert && !context.shouldWarn && !context.shouldAnnotate) {
+          pruneUnusedImports(path, context);
+        }
       }
     }
   };
@@ -55,3 +62,23 @@ export {
 };
 
 export {default as findPackageDefinition} from './findPackageDefinition';
+
+// Type-only dependencies can have no JavaScript entry point. Keep imports
+// referenced by generated aliases, reified types and other runtime expressions.
+function pruneUnusedImports (program, context) {
+  const used = new Set();
+  program.traverse({
+    Flow (path) { path.skip(); },
+    ReferencedIdentifier (path) { used.add(path.node.name); }
+  });
+  for (const item of program.get('body')) {
+    if (!item.isVariableDeclaration() || item.node.declarations.length !== 1) continue;
+    const {name} = item.node.declarations[0].id;
+    const specifier = context.typeImports.get(name);
+    if (!specifier || used.has(name)) continue;
+    item.remove();
+    const declaration = specifier.parentPath;
+    specifier.remove();
+    if (!declaration.node.specifiers.length) declaration.remove();
+  }
+}
